@@ -59,6 +59,7 @@ dialog::backdrop{background:rgba(20,30,40,.4)}
 .dlg-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
 button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button+button{margin-left:-1px}
+.seg button{white-space:nowrap}.dtabs{display:flex;max-width:100%}.dtabs button{flex:1;min-width:0;padding:8px 6px;overflow:hidden;text-overflow:ellipsis;font-size:13px}.student{box-shadow:inset 0 3px 0 var(--accent,transparent)}
 .seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
 .drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .student.dragging{opacity:.3}
@@ -107,13 +108,15 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
   <div class="controls">
    <button id="addStudent" class="soft">+ Person</button>
    <label class="btn" style="cursor:pointer">CSV importieren <input id="importFile" type="file" accept=".csv,text/csv" style="display:none"></label>
+   <button id="renameAspects" class="soft">Aspekte umbenennen</button>
    <button id="renameClass" class="soft">Klasse umbenennen</button>
    <button id="deleteClass" class="soft danger">Klasse löschen</button>
   </div>
  </div>
 <section class="panel">
- <div class="row" style="margin-bottom:13px"><div class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div><span class="muted" id="classCount"></span></div>
- <div class="legend"><span><i class="mk" data-r="correct"></i> Klick: richtig</span><span><i class="mk" data-r="excellent"></i> Doppelklick: hervorragend</span><span><i class="mk" data-r="partial"></i> Lang drücken: teilweise richtig</span><span><i class="mk" data-r="wrong"></i> Länger drücken: falsch</span></div>
+ <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div>
+ <div class="muted" id="classCount" style="margin-bottom:10px"></div>
+ <div class="legend"><span>Klick <i class="mk" data-r="correct"></i></span><span>Doppelklick <i class="mk" data-r="excellent"></i></span><span>Lang drücken <i class="mk" data-r="partial"></i></span><span>Länger drücken <i class="mk" data-r="wrong"></i></span></div>
  <div class="grid" id="students" style="margin-top:14px"></div>
  <div id="planWrap" class="hidden">
   <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Editiermodus:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
@@ -152,18 +155,23 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
 const KEY='muendlicheMitarbeitPrototype_v1';
 let data;
 let pending={}, timers={};
-const labels={wrong:'Falsch',partial:'Teilweise richtig',correct:'Richtig',excellent:'Hervorragend'};
+// Bewertungen tragen keine Beschriftung: die Farbe (bzw. der Stern) bedeutet pro Aspekt, was die Lehrkraft festlegt.
+// colorNames dient nur als Hovertext und für den CSV-Export.
+const colorNames={wrong:'Rot',partial:'Gelb',correct:'Grün',excellent:'Stern'};
+const DEFAULT_ASPECTS=[{id:'mitarbeit',name:'Mitarbeit'},{id:'vorbereitung',name:'Vorbereitung'},{id:'interaktion',name:'Interaktion'}];
+const ASPECT_COLORS={mitarbeit:'#3d4f61',vorbereitung:'#2f6db5',interaktion:'#7b4fb0'}; // Kennfarben der Aspekte (bewusst nicht die Bewertungsfarben)
+let aspect='mitarbeit'; // aktiver Aspekt; nach dem Laden immer „Mitarbeit“
 const COLORS={wrong:'#c94a4a',partial:'#f0c419',correct:'#1d6b52',excellent:'#e89b0c'};
-const circle=c=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="${c}"/></svg>`;
-const star=c=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,0.6 10.2,5.5 15.5,6 11.5,9.5 12.7,14.8 8,12 3.3,14.8 4.5,9.5 0.5,6 5.8,5.5" fill="${c}"/></svg>`;
-const marks={wrong:circle(COLORS.wrong),partial:circle(COLORS.partial),correct:circle(COLORS.correct),excellent:star(COLORS.excellent)};
+const circle=(c,n)=>`<svg class="ic" viewBox="0 0 16 16" role="img"><title>${n}</title><circle cx="8" cy="8" r="7" fill="${c}"/></svg>`;
+const star=(c,n)=>`<svg class="ic" viewBox="0 0 16 16" role="img"><title>${n}</title><polygon points="8,0.6 10.2,5.5 15.5,6 11.5,9.5 12.7,14.8 8,12 3.3,14.8 4.5,9.5 0.5,6 5.8,5.5" fill="${c}"/></svg>`;
+const marks={wrong:circle(COLORS.wrong,colorNames.wrong),partial:circle(COLORS.partial,colorNames.partial),correct:circle(COLORS.correct,colorNames.correct),excellent:star(COLORS.excellent,colorNames.excellent)};
 const LONG=500, LONGER=1600; // Dauer (ms) für „lang“ bzw. „länger“ drücken
 const RED_FADE=250; // Dauer (ms) des Übergangs Gelb → Rot. Rot ist bei LONGER voll erreicht, gespeichert wird „falsch“ schon bei Halbzeit des Übergangs
 const FADE=900, FADE_DELAY=150; // Ausblenden der Kartenfarbe nach dem Speichern: Dauer (ms) und Wartezeit davor
 const DOUBLE=300; // Zeitfenster (ms) für den zweiten Klick eines Doppelklicks; danach zählt es als Einzelklick
 const legacy={bad:'wrong',ok:'partial',expected:'correct',great:'excellent'};
 function newId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
-function defaultData(){return {classes:[{id:'klasse-1',name:'Klasse 1',students:[],entries:[]}],active:'klasse-1'}}
+function defaultData(){return {classes:[{id:'klasse-1',name:'Klasse 1',students:[],entries:[]}],active:'klasse-1',aspects:DEFAULT_ASPECTS.map(a=>({...a})),view:'list'}}
 // Prüft/repariert Daten (Laden, Sicherung wiederherstellen, anderer Tab). Wirft bei unbrauchbaren Daten.
 function migrate(d){
  if(!d||typeof d!=='object'||!Array.isArray(d.classes))throw Error('invalid');
@@ -175,14 +183,18 @@ function migrate(d){
   c.entries=(Array.isArray(c.entries)?c.entries:[]).filter(e=>e&&typeof e==='object'&&typeof e.studentId==='string').map(e=>{
    if(legacy[e.rating])e.rating=legacy[e.rating];
    if(typeof e.id!=='string'||!e.id)e.id=newId();
-   e.date=String(e.date||'');return e;
-  }).filter(e=>labels[e.rating]);
+   e.date=String(e.date||'');
+   if(!DEFAULT_ASPECTS.some(a=>a.id===e.aspect))e.aspect='mitarbeit'; // ältere Einträge zählen als „Mitarbeit“
+   return e;
+  }).filter(e=>colorNames[e.rating]);
   if(c.seating&&(!okDim(c.seating.cols)||!okDim(c.seating.rows)||!c.seating.pos||typeof c.seating.pos!=='object'))delete c.seating;
   return c;
  });
  if(!d.classes.length)throw Error('invalid');
  if(!d.classes.some(c=>c.id===d.active))d.active=d.classes[0].id;
  if(d.view!=='plan')d.view='list';
+ const old=Array.isArray(d.aspects)?d.aspects:[];
+ d.aspects=DEFAULT_ASPECTS.map(a=>{const f=old.find(x=>x&&x.id===a.id);const n=f&&typeof f.name==='string'?f.name.trim().slice(0,24):'';return {id:a.id,name:n||a.name}});
  return d;
 }
 let startupWarn='';
@@ -204,6 +216,7 @@ function save(){
  catch(e){showWarn('⚠ Speichern im Browser ist fehlgeschlagen (Speicher voll oder blockiert). Bitte jetzt unten eine Sicherung herunterladen, sonst gehen Änderungen beim Schließen verloren.','save')}
  render();
 }
+function aspectName(id){const a=data.aspects.find(x=>x.id===id);return a?a.name:id}
 function current(){return data.classes.find(c=>c.id===data.active)||data.classes[0]}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function studentParts(s){
@@ -216,7 +229,10 @@ function render(){
  document.body.classList.toggle('editing',editing);$('editBar').classList.toggle('hidden',!editing);
  $('editMode').classList.toggle('primary',editing);$('editMode').classList.toggle('soft',!editing);$('editMode').textContent=editing?'✓ Fertig':'✎ Editieren';
  const sel=$('classSelect');sel.innerHTML=data.classes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel.value=data.active;
- const c=current();$('classCount').textContent=`${c.students.length} Lernende · ${c.entries.length} ${c.entries.length===1?'erfasster Beitrag':'erfasste Beiträge'}`;
+ const c=current();const nA=c.entries.filter(e=>e.aspect===aspect).length;
+ $('classCount').textContent=`${c.students.length} Lernende · ${nA} ${nA===1?'erfasster Beitrag':'erfasste Beiträge'}`;
+ document.documentElement.style.setProperty('--accent',ASPECT_COLORS[aspect]);
+ $('aspectSeg').innerHTML=data.aspects.map(a=>`<button type="button" data-aspect="${a.id}"${a.id===aspect?` class="on" style="background:${ASPECT_COLORS[a.id]};border-color:${ASPECT_COLORS[a.id]};color:#fff"`:' class="soft"'}>${esc(a.name)}</button>`).join('');
  if(selected&&!c.students.some(s=>s.id===selected))selected=null;
  const plan=data.view==='plan';
  $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
@@ -225,11 +241,11 @@ function render(){
  $('noStudents').classList.toggle('hidden',c.students.length>0);
  if(plan)renderPlan(c);
  else{const host=$('students');host.innerHTML='';c.students.forEach(s=>host.appendChild(buildCard(s,c)))}
- const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Name</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
+ const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Name</th><th>Aspekt</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${esc(aspectName(e.aspect))}</td><td>${marks[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
 }
 let selected=null;
 function buildCard(s,c){
- const es=c.entries.filter(e=>e.studentId===s.id),td=today(),nToday=es.filter(e=>e.date===td).length;
+ const es=c.entries.filter(e=>e.studentId===s.id&&e.aspect===aspect),td=today(),nToday=es.filter(e=>e.date===td).length;
  const b=document.createElement('button');b.className='student';b.type='button';
  const parts=studentParts(s);
  b.innerHTML=`<span class="firstname">${esc(parts.first)}</span><span class="surname">${esc(parts.last)}</span><span class="counts" title="${nToday} heute, ${es.length} gesamt"><span class="today${nToday?' has':''}">${nToday}</span><span class="total">(${es.length})</span></span>`;
@@ -344,7 +360,7 @@ $('viewPlan').onclick=()=>{data.view='plan';selected=null;save()};
 // damit es nahtlos an die Farbe der alten Karte anschließt) und blendet die Farbe dann langsam aus.
 let fade=null;
 function record(studentId,rating){
- const c=current();c.entries.unshift({id:newId(),studentId,rating,date:today()});
+ const c=current();c.entries.unshift({id:newId(),studentId,rating,date:today(),aspect});
  const f=fade={id:studentId,rating};
  save();
  setTimeout(()=>{
@@ -422,19 +438,27 @@ function studentDialog(s){
  });
 }
 function fmtDate(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?`${m[3]}.${m[2]}.${m[1]}`:d}
-function studentDetail(id){
+function studentDetail(id,asp){
+ asp=asp||aspect;
  const c=current(),s=c.students.find(x=>x.id===id);if(!s)return;
- const es=c.entries.filter(e=>e.studentId===id),cnt=r=>es.filter(e=>e.rating===r).length;
+ const all=c.entries.filter(e=>e.studentId===id),es=all.filter(e=>e.aspect===asp),cnt=r=>es.filter(e=>e.rating===r).length;
  const form=$('dlgForm'),keep=form.querySelector('.detail-list')?.scrollTop||0;
  form.onsubmit=e=>e.preventDefault();
+ const tabs=data.aspects.map(a=>{const n=all.filter(e=>e.aspect===a.id).length;return `<button type="button" data-asp="${a.id}"${a.id===asp?` class="on" style="background:${ASPECT_COLORS[a.id]};border-color:${ASPECT_COLORS[a.id]};color:#fff"`:' class="soft"'}>${esc(a.name)} (${n})</button>`}).join('');
  form.innerHTML=`<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><h2 style="margin:0">${esc(studentDisplay(s))}</h2><button type="button" class="soft" id="dClose">Schließen</button></div>
-  <div class="sumrow">${['correct','excellent','partial','wrong'].map(r=>`<span class="sum">${marks[r]} <b>${cnt(r)}</b><small>${labels[r]}</small></span>`).join('')}</div>
+  <div class="seg dtabs" style="margin-bottom:12px">${tabs}</div>
+  <div class="sumrow">${['correct','excellent','partial','wrong'].map(r=>`<span class="sum">${marks[r]} <b>${cnt(r)}</b></span>`).join('')}</div>
   <div class="muted" style="margin:12px 0 6px">${es.length} ${es.length===1?'Beitrag':'Beiträge'}</div>
-  <div class="detail-list">${es.length?`<table><tbody>${es.map(e=>`<tr><td>${esc(fmtDate(e.date))}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-d" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge.</div>'}</div>`;
- form.querySelectorAll('.del-d').forEach(b=>b.onclick=()=>{c.entries=c.entries.filter(x=>x.id!==b.dataset.id);save();studentDetail(id)});
+  <div class="detail-list">${es.length?`<table><tbody>${es.map(e=>`<tr><td>${esc(fmtDate(e.date))}</td><td>${marks[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-d" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge.</div>'}</div>`;
+ form.querySelectorAll('.del-d').forEach(b=>b.onclick=()=>{c.entries=c.entries.filter(x=>x.id!==b.dataset.id);save();studentDetail(id,asp)});
+ form.querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>studentDetail(id,b.dataset.asp));
  $('dClose').onclick=()=>dlg.close();
  if(!dlg.open)dlg.showModal();
  const l=form.querySelector('.detail-list');if(l)l.scrollTop=keep;
+}
+function renameAspectsDialog(){
+ openDialog({title:'Aspekte umbenennen',fields:data.aspects.map(a=>({label:'Name',value:a.name})),
+  onSave:(vals)=>{vals.forEach((v,i)=>{data.aspects[i].name=(v||DEFAULT_ASPECTS[i].name).slice(0,24)});save()}});
 }
 function renameClassDialog(){
  const c=current();
@@ -450,6 +474,8 @@ $('addClass').onclick=()=>openDialog({title:'Neue Klasse',fields:[{label:'Name d
 $('addStudent').onclick=()=>studentDialog(null);
 $('editMode').onclick=()=>{editing=!editing;selected=null;render()};
 $('renameClass').onclick=renameClassDialog;
+$('renameAspects').onclick=renameAspectsDialog;
+$('aspectSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-aspect]');if(!b)return;aspect=b.dataset.aspect;selected=null;render()});
 $('deleteClass').onclick=deleteClassDialog;
 
 $('recent').addEventListener('click',e=>{
@@ -466,7 +492,7 @@ $('restore').onchange=async e=>{
  if(confirm('Die aktuellen Daten durch die Sicherung ersetzen?')){data=d;selected=null;if(dlg.open)dlg.close();save();alert('Sicherung wurde geladen.')}
  e.target.value='';
 };
-$('export').onclick=()=>{let rows=[['Klasse','Datum','Vorname','Nachname','Bewertung']];data.classes.forEach(c=>c.entries.forEach(e=>{let s=c.students.find(x=>x.id===e.studentId),p=s?studentParts(s):{last:'',first:'(entfernt)'};rows.push([c.name,e.date,p.first,p.last,labels[e.rating]])}));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(csv,'mitarbeit-export-'+today()+'.csv','text/csv;charset=utf-8')};
+$('export').onclick=()=>{let rows=[['Klasse','Datum','Vorname','Nachname','Aspekt','Bewertung']];data.classes.forEach(c=>c.entries.forEach(e=>{let s=c.students.find(x=>x.id===e.studentId),p=s?studentParts(s):{last:'',first:'(entfernt)'};rows.push([c.name,e.date,p.first,p.last,aspectName(e.aspect),colorNames[e.rating]])}));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(csv,'mitarbeit-export-'+today()+'.csv','text/csv;charset=utf-8')};
 function download(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 $('importFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
