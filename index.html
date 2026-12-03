@@ -13,11 +13,20 @@
 <title>Mitarbeit</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f4f6f8}
-*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 16px}.titlebox{display:flex;align-items:baseline;gap:12px}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 16px}.headleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:none;border-radius:8px}
+/* Installierte App: Symbol und großer Titel. Auf dem Desktop zeigt die normale Titelleiste des Fensters Symbol und Titel
+   bereits an, dort blenden wir unseren Titel aus (sonst doppelt). Nur in der Titelleisten-Variante (window-controls-overlay),
+   in der unsere Kopfzeile die Titelleiste ersetzt, zeigen wir Symbol und Titel selbst. Reihenfolge ist wichtig. */
+@media (display-mode: standalone) and (hover:none){.brand-icon{display:block}.brand h1{font-size:26px}}
+@media (display-mode: standalone) and (hover:hover){.brand{display:none}}
+@media (display-mode: window-controls-overlay){.brand{display:flex}.brand-icon{display:block}.brand h1{font-size:26px}}
 /* Als installierte Desktop-App: die Kopfzeile sitzt in der Titelleiste, hält Abstand zu den Fensterknöpfen
    (die der Browser meldet), und ihr freier Platz verschiebt das Fenster. */
 @media (display-mode: window-controls-overlay){
- header{min-height:env(titlebar-area-height,0px);padding-left:calc(env(titlebar-area-x,0px) + 16px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag;app-region:drag}
+ header .wrap{max-width:none}
+ header .row{min-height:env(titlebar-area-height,0px)}
+ header select,header button{padding:4px 10px}
+ header{padding-top:2px;padding-bottom:2px;min-height:env(titlebar-area-height,0px);padding-left:calc(env(titlebar-area-x,0px) + 16px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag;app-region:drag}
  header button,header select,header a,header label,header input{-webkit-app-region:no-drag;app-region:no-drag}
 }
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -78,9 +87,12 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 2px}
 <body>
 <header><div class="wrap">
  <div class="row">
-  <div class="titlebox"><h1>Mitarbeit</h1><span class="muted" id="today"></span></div>
-  <div class="controls">
+  <div class="headleft">
+   <div class="brand"><img class="brand-icon" src="icon-192.png" alt="" width="32" height="32"><h1>Mitarbeit</h1></div>
    <select id="classSelect" aria-label="Klasse"></select>
+   <span class="muted" id="today"></span>
+  </div>
+  <div class="controls">
    <button id="addClass" class="soft">+ Klasse</button>
    <button id="editMode" class="soft">✎ Editieren</button>
   </div>
