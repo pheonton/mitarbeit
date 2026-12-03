@@ -89,27 +89,47 @@ button .icon{margin-right:5px}button .icon:only-child{margin-right:0}.classbtn{d
 .menu-item:hover{background:#f2f5f7}.menu-item.active{font-weight:700}.menu-check{width:16px;display:inline-flex;flex:none}
 .menu-item .cname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-item .count{color:#66717d;font-size:12px}.menu-sep{height:1px;background:#e6eaee;margin:6px 4px}
 @supports not selector(:popover-open){#classMenu{display:none}}
-dialog.manager{width:min(640px,94vw);max-height:88vh;padding:0;flex-direction:column}dialog.manager[open]{display:flex}
-.manager-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e6eaee}
-.manager-header h2{margin:0}.manager-subtitle{color:#66717d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.privacy-note{margin-left:auto;font-size:12px;color:#66717d;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.privacy-note .icon{margin:0}
-.manager-detail{padding:16px 18px;overflow:auto;flex:1}
-.manager-footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #e6eaee;background:#f4f6f8}.manager-footer .soft{background:#fff}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border:1px solid transparent;background:none}.icon-btn:hover{background:#f2f5f7}.icon-btn.small{padding:4px 7px}
-button.small{padding:5px 9px;font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.inline-form{display:flex;gap:8px;margin-bottom:12px}.inline-form input{flex:1;min-width:0}
-.class-rows,.student-list{list-style:none;margin:0;padding:0}
-.class-row,.student-list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #edf0f2}
-.class-row-name,.student-name{flex:1;min-width:0}.class-row-name{font-weight:600}.class-row.active .class-row-name{border-color:#1d6b52}
-.badge{font-size:12px;font-weight:700;color:#1d6b52;white-space:nowrap}.nowrap{white-space:nowrap}
-.list-meta{font-size:13px;color:#66717d;margin:4px 0 6px}.warn{color:#9a6200}.error{color:#a52d2d;margin:0 0 12px}.info-msg{color:#1d6b52;margin:0 0 12px;font-size:14px}
-.paste-box{margin-bottom:12px}.paste-box textarea{width:100%;font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px}
-.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.import-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.import-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#66717d}.import-grid .wide{grid-column:1/-1}
-.import-grid label.check{flex-direction:row;align-items:center;gap:8px;color:#18212b}.import-grid select,.import-grid input[type=text],.import-grid input:not([type]){width:100%}
-.import-preview{margin:0 0 4px;padding-left:22px;font-size:14px;column-count:2}.import-preview .more{color:#66717d;list-style:none}
-.empty-state{text-align:center;padding:36px 12px}.empty-state h3,.empty-state h2{margin:0 0 8px}.empty-state p{color:#66717d;margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-@media(max-width:520px){.import-grid{grid-template-columns:1fr}.import-preview{column-count:1}.privacy-note{display:none}}
+/* Verwaltungsdialog: Aufbau und Proportionen wie in „Kreide“ (feste Größe, ruhige Listen, nur ein gefüllter Knopf) */
+dialog.manager{width:min(760px,calc(100vw - 32px));height:min(720px,calc(100dvh - 32px));padding:0;border:0;border-radius:20px;background:#fff;color:#18212b;box-shadow:0 18px 40px -16px rgba(15,23,42,.35),0 2px 6px rgba(15,23,42,.1)}
+dialog.manager[open]{display:grid;grid-template-rows:auto 1fr auto}
+dialog.manager::backdrop{background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
+.manager-header,.manager-footer{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e6eaee}
+.manager-footer{border-top:1px solid #e6eaee;border-bottom:0;justify-content:flex-end;flex-wrap:wrap;padding:10px 18px}
+.manager-header h2{margin:0;font-size:1.25rem}
+.manager-subtitle{min-width:0;overflow:hidden;color:#66717d;font-size:1.05rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.privacy-note{display:inline-flex;align-items:center;gap:6px;margin-right:auto;padding:4px 10px;border-radius:999px;background:#f2f5f7;color:#66717d;font-size:.8rem;font-weight:600;white-space:nowrap}.privacy-note .icon{margin:0}
+.manager-detail{min-height:0;padding:18px 22px;overflow-y:auto}
+.manager button.soft{background:#fff}.manager button.soft:hover{background:#f2f5f7}
+.manager button.ghost,button.ghost{background:transparent;border-color:transparent}.manager button.ghost:hover{background:#f2f5f7}
+.manager button.pressed,button.pressed{background:#e3f1ea;border-color:#1d6b52}
+.manager input,.manager select,.manager textarea{border-radius:10px}
+.manager input:focus,.manager select:focus,.manager textarea:focus{outline:2px solid #1d6b52;outline-offset:-1px}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:#66717d}
+.icon-btn:hover{background:#f2f5f7;color:#18212b}.icon-btn.small{width:28px;height:28px}
+button.small{padding:.3em .7em;font-size:.85em}
+.toolbar,.row-end{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.row-end{justify-content:flex-end;margin:10px 0 0}
+.inline-form{display:flex;gap:8px;margin-bottom:14px}.inline-form input{flex:1;min-width:0;padding:9px 12px}
+.class-rows{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.class-row{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 6px;border:1px solid #e6eaee;border-radius:12px}
+.class-row.active{border-color:#1d6b52;background:rgba(29,107,82,.06)}
+.class-row-name,.student-name{flex:1;min-width:0;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent}
+.class-row-name{min-width:140px;font-size:1.05rem;font-weight:700;text-overflow:ellipsis}
+.class-row-name:hover,.class-row-name:focus,.student-name:hover,.student-name:focus{border-color:#cbd3da;background:#fff}
+.badge{padding:6px 12px;border-radius:999px;background:#e3f1ea;color:#1d6b52;font-size:.8rem;font-weight:700;white-space:nowrap}.nowrap{white-space:nowrap}
+.student-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;margin:0;padding:0;list-style:none}
+.student-list li{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 0;border-bottom:1px solid #e6eaee}
+.list-meta{margin:14px 0 6px;color:#66717d;font-size:.85rem;font-weight:600}.warn{color:#9a6200}
+.error{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fdecec;color:#a52d2d;font-weight:600}
+.info-msg{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#e6f3ec;color:#1d6b52;font-weight:600;font-size:14px}
+.paste-box{margin-bottom:14px}.paste-box textarea{width:100%;padding:9px 12px;font:inherit;resize:vertical;border:1px solid #cbd3da}
+.import-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}
+.import-grid label{display:grid;gap:4px;color:#66717d;font-size:.85rem;font-weight:600}.import-grid .wide{grid-column:1/-1}
+.import-grid label.check{display:flex;align-items:center;gap:8px;cursor:pointer;color:#18212b;font-weight:500}.check input[type=checkbox]{accent-color:#1d6b52;width:17px;height:17px;flex:none}
+.import-grid input,.import-grid select{width:100%;padding:9px 12px;color:#18212b;font-size:.95rem;font-weight:400}
+.import-preview{columns:3 180px;margin:0;padding:12px 12px 12px 36px;border-radius:12px;background:#f4f6f8;font-size:14px}.import-preview li{padding:2px 0;break-inside:avoid}.import-preview .more{list-style:none;color:#66717d}
+.manager-detail .empty-state{display:grid;place-items:center;align-content:center;gap:4px;height:100%;padding:0}.manager-detail .empty-state h3{margin:0;color:#18212b;font-size:1.3rem}.manager-detail .empty-state p{max-width:380px;margin:0 0 12px;color:#66717d}
+.empty-state{text-align:center;padding:36px 12px}.empty-state h2{margin:0 0 8px}.empty-state p{color:#66717d;margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:720px){.class-row{flex-wrap:wrap}.class-row-name{flex-basis:100%}.class-row>:last-child{margin-left:auto}.privacy-note{display:none}.manager-header .icon-btn:last-child{margin-left:auto}.student-list{grid-template-columns:1fr}}
 @media(max-width:520px){#today{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student{min-height:86px;padding:11px 11px 30px}.controls>*{flex:1}.controls button{flex:initial}}
 </style>
 </head>
@@ -641,8 +661,8 @@ function renderManager(){
   const nEntries=data.classes.reduce((n,c)=>n+c.entries.length,0);
   manager.append(h('footer',{class:'manager-footer'},
    h('button',{type:'button',class:'primary',onclick:exportBackup},icon('download'),'Sicherung herunterladen'),
-   h('button',{type:'button',class:'soft',onclick:restoreBackup},icon('upload'),'Sicherung wiederherstellen'),
-   nEntries>0&&h('button',{type:'button',class:'soft',onclick:exportCsv},icon('download'),'Beiträge als CSV exportieren')
+   h('button',{type:'button',class:'ghost',onclick:restoreBackup},icon('upload'),'Sicherung wiederherstellen'),
+   nEntries>0&&h('button',{type:'button',class:'ghost',onclick:exportCsv},icon('download'),'Beiträge als CSV exportieren')
   ));
  }
  if(focusSel){const f=manager.querySelector(focusSel);if(f)f.focus();focusSel=null}
@@ -659,7 +679,7 @@ function renderNewClassForm(){
   }},
   h('input',{name:'name',placeholder:'Name der Klasse, z. B. 7b Mathe',autocomplete:'off'}),
   h('button',{class:'primary',type:'submit'},'Anlegen'),
-  h('button',{class:'soft',type:'button',onclick:()=>{creating=false;renderManager()}},'Abbrechen'));
+  h('button',{class:'ghost',type:'button',onclick:()=>{creating=false;renderManager()}},'Abbrechen'));
 }
 
 function renderClasses(){
@@ -675,7 +695,7 @@ function renderClasses(){
  }
  return h('div',{},
   h('div',{class:'toolbar'},
-   h('button',{type:'button',class:creating?'primary':'soft',onclick:openCreate},icon('plus'),'Neue Klasse'),
+   h('button',{type:'button',class:creating?'soft pressed':'soft',onclick:openCreate},icon('plus'),'Neue Klasse'),
    h('button',{type:'button',class:'soft',onclick:()=>startImport('new')},icon('upload'),'Liste importieren')),
   creating&&renderNewClassForm(),
   h('ul',{class:'class-rows'},classes.map(c=>{
@@ -683,7 +703,7 @@ function renderClasses(){
    return h('li',{class:'class-row'+(c.id===activeId?' active':'')},
     h('input',{class:'class-row-name',value:c.name,title:'Klasse umbenennen','aria-label':'Name der Klasse',
      onchange:e=>{const v=e.target.value.trim();if(v){c.name=v;save()}else{renderManager()}}}),
-    h('button',{type:'button',class:'soft small',title:'Lernende bearbeiten',onclick:()=>mShow('students',c.id)},icon('users'),`${c.students.length} Lernende`),
+    h('button',{type:'button',class:'ghost small',title:'Lernende bearbeiten',onclick:()=>mShow('students',c.id)},icon('users'),`${c.students.length} Lernende`),
     c.id===activeId?h('span',{class:'badge'},'Angezeigt'):
      h('button',{type:'button',class:'soft small',onclick:()=>{data.active=c.id;planEditing=false;selected=null;save()}},'Anzeigen'),
     c.id===confirmClassId?
@@ -711,7 +731,7 @@ function renderStudents(cls){
    h('input',{name:'last',placeholder:'Nachname',autocomplete:'off'}),
    h('button',{class:'primary',type:'submit'},icon('plus'),'Hinzufügen')),
   h('div',{class:'toolbar'},
-   h('button',{type:'button',class:pasting?'primary':'soft',onclick:()=>{pasting=!pasting;renderManager()}},icon('clipboard'),'Liste einfügen'),
+   h('button',{type:'button',class:pasting?'soft pressed':'soft',onclick:()=>{pasting=!pasting;renderManager()}},icon('clipboard'),'Liste einfügen'),
    h('button',{type:'button',class:'soft',onclick:()=>startImport(cls.id)},icon('upload'),'Liste importieren')),
   pasting&&renderPaste(cls),
   h('p',{class:'list-meta'},`${cls.students.length} Lernende`),
@@ -740,7 +760,7 @@ function renderPaste(cls){
  const area=h('textarea',{rows:6,placeholder:'Ein Name pro Zeile, z. B. „Anna Müller“ oder „Müller, Anna“ (eine Spalte aus Excel lässt sich direkt einfügen)'});
  return h('div',{class:'paste-box'},area,
   h('div',{class:'row-end'},
-   h('button',{type:'button',class:'soft',onclick:()=>{pasting=false;renderManager()}},'Abbrechen'),
+   h('button',{type:'button',class:'ghost',onclick:()=>{pasting=false;renderManager()}},'Abbrechen'),
    h('button',{type:'button',class:'primary',onclick:()=>{
     const people=area.value.split(/\r?\n/).map(l=>l.replace(/\t+/g,' ').trim()).filter(Boolean).map(splitName);
     pasting=false;
@@ -783,7 +803,7 @@ function renderImport(){
    existing?h('span',{class:'warn'},` · ${existing} schon in der Klasse (werden übersprungen)`):null),
   h('ol',{class:'import-preview'},people.slice(0,12).map(p=>h('li',{},label(p))),people.length>12&&h('li',{class:'more'},`… und ${people.length-12} weitere`)),
   h('div',{class:'row-end'},
-   h('button',{type:'button',class:'soft',onclick:()=>{importing=null;renderManager()}},'Abbrechen'),
+   h('button',{type:'button',class:'ghost',onclick:()=>{importing=null;renderManager()}},'Abbrechen'),
    h('button',{type:'button',class:'primary',disabled:!toImport,onclick:finishImport},`${toImport} Lernende importieren`)));
 }
 
