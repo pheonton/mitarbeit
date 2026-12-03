@@ -122,9 +122,6 @@ button.small{padding:5px 9px;font-size:13px}.toolbar{display:flex;gap:8px;flex-w
    <button id="classBtn" type="button" class="soft classbtn hidden" popovertarget="classMenu" aria-label="Angezeigte Klasse"></button>
    <span class="muted" id="today"></span>
   </div>
-  <div class="controls">
-   <button id="manageBtn" type="button" class="soft hidden">Lernende</button>
-  </div>
  </div>
 </div></header>
 <div id="classMenu" class="popover" popover></div>
@@ -138,7 +135,6 @@ button.small{padding:5px 9px;font-size:13px}.toolbar{display:flex;gap:8px;flex-w
 <div id="mainPanels">
 <section class="panel">
  <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span><button id="planEditBtn" type="button" class="soft hidden">✎ Plätze ändern</button></span></div>
- <div class="muted" id="classCount" style="margin-bottom:10px"></div>
  <div class="legend"><span>Klick <i class="mk" data-r="correct"></i></span><span>Doppelklick <i class="mk" data-r="excellent"></i></span><span>Lang drücken <i class="mk" data-r="partial"></i></span><span>Länger drücken <i class="mk" data-r="wrong"></i></span></div>
  <div class="grid" id="students" style="margin-top:14px"></div>
  <div id="planWrap" class="hidden">
@@ -247,8 +243,6 @@ function render(){
  if(!c){document.body.classList.remove('editing');return}
  const plan=data.view==='plan',pe=plan&&planEditing;
  document.body.classList.toggle('editing',pe);
-const nA=c.entries.filter(e=>e.aspect===aspect).length;
- $('classCount').textContent=`${c.students.length} Lernende · ${nA} ${nA===1?'erfasster Beitrag':'erfasste Beiträge'}`;
  $('aspectSeg').innerHTML=data.aspects.map(a=>`<button type="button" data-aspect="${a.id}"${a.id===aspect?` class="on" style="background:${ASPECT_COLORS[a.id]};border-color:${ASPECT_COLORS[a.id]};color:#fff"`:' class="soft"'}>${esc(a.name)}</button>`).join('');
  if(selected&&!c.students.some(s=>s.id===selected))selected=null;
  $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
@@ -482,7 +476,6 @@ function renderClassPicker(){
  const active=current();
  $('firstClassBtn').classList.toggle('hidden',data.classes.length>0);
  $('classBtn').classList.toggle('hidden',!data.classes.length);
- $('manageBtn').classList.toggle('hidden',!active);
  const cb=$('classBtn');
  cb.replaceChildren(h('span',{class:'lbl'},active?active.name:'Klasse wählen'),icon('chevronDown'));
  cb.title=active?active.name:'';
@@ -512,9 +505,9 @@ function anchorBelow(popover,button){
  });
 }
 
-// ---------- Verwaltung: Klassen, Lernende, Aspekte, Import, Sicherung (Ablauf wie in „Kreide“) ----------
+// ---------- Verwaltung: Klassen, Lernende, Import, Sicherung (Ablauf wie in „Kreide“) ----------
 const manager=$('manager');
-let mView='classes';      // 'classes' | 'students' | 'aspects'
+let mView='classes';      // 'classes' | 'students'
 let mClassId=null;        // Klasse, deren Lernende angezeigt werden
 let importing=null;       // { sheets, sheetIndex, hasHeader, col1, col2, target: 'new' | classId, newName }
 let creating=false;       // Formular „Neue Klasse“ sichtbar
@@ -627,8 +620,8 @@ function exportCsv(){
 // --- Darstellung ---
 function renderManager(){
  if(mView==='students'&&!findClass(mClassId))mView='classes';
- const cls=findClass(mClassId),onClasses=mView==='classes',onAspects=mView==='aspects';
- const title=importing?(importing.target==='new'?'Klasse importieren':'Lernende importieren'):onClasses?'Klassen':onAspects?'Aspekte':'Lernende';
+ const cls=findClass(mClassId),onClasses=mView==='classes';
+ const title=importing?(importing.target==='new'?'Klasse importieren':'Lernende importieren'):onClasses?'Klassen':'Lernende';
  manager.replaceChildren(
   h('header',{class:'manager-header'},
    importing?h('button',{class:'icon-btn',title:'Zurück',type:'button',onclick:()=>{importing=null;renderManager()}},icon('chevronLeft')):
@@ -641,7 +634,7 @@ function renderManager(){
   h('section',{class:'manager-detail'},
    mError&&h('p',{class:'error'},mError),
    mInfo&&h('p',{class:'info-msg'},mInfo),
-   importing?renderImport():onClasses?renderClasses():onAspects?renderAspects():renderStudents(cls)
+   importing?renderImport():onClasses?renderClasses():renderStudents(cls)
   )
  );
  if(onClasses&&!importing){ // Sicherung nur in der Klassenübersicht
@@ -683,8 +676,7 @@ function renderClasses(){
  return h('div',{},
   h('div',{class:'toolbar'},
    h('button',{type:'button',class:creating?'primary':'soft',onclick:openCreate},icon('plus'),'Neue Klasse'),
-   h('button',{type:'button',class:'soft',onclick:()=>startImport('new')},icon('upload'),'Liste importieren'),
-   h('button',{type:'button',class:'soft',onclick:()=>mShow('aspects')},'Aspekte')),
+   h('button',{type:'button',class:'soft',onclick:()=>startImport('new')},icon('upload'),'Liste importieren')),
   creating&&renderNewClassForm(),
   h('ul',{class:'class-rows'},classes.map(c=>{
    const nE=c.entries.length;
@@ -759,14 +751,6 @@ function renderPaste(cls){
    }},'Namen hinzufügen')));
 }
 
-function renderAspects(){
- return h('div',{},
-  h('p',{class:'muted'},'Die Namen erscheinen im Umschalter, in der Tabelle und im Export. Was Grün, Gelb, Rot und der Stern bedeuten, legst du selbst fest.'),
-  h('ul',{class:'student-list'},data.aspects.map((a,i)=>h('li',{},
-   h('input',{class:'student-name',value:a.name,maxlength:24,'aria-label':'Name des Aspekts',
-    onchange:e=>{data.aspects[i].name=e.target.value.trim().slice(0,24)||DEFAULT_ASPECTS[i].name;save()}})))));
-}
-
 function renderImport(){
  const imp=importing,toNew=imp.target==='new',sheet=imp.sheets[imp.sheetIndex];
  const width=Math.max(1,...sheet.rows.map(r=>r.length));
@@ -804,7 +788,6 @@ function renderImport(){
 }
 
 // --- Verdrahtung ---
-$('manageBtn').onclick=()=>openStudents();
 $('firstClassBtn').onclick=()=>openClasses();
 $('emptyImport').onclick=()=>{mShow('classes');startImport('new')};
 $('emptyCreate').onclick=()=>openClasses({creating:true});
