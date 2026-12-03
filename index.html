@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Mitarbeit</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f4f6f8}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 16px}.titlebox{display:flex;align-items:baseline;gap:12px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
+main{max-width:980px;margin:14px auto;padding:0 16px 40px}.toolbar,.panel{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin-bottom:14px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;background:#fff;color:#18212b}
+button{cursor:pointer;font-weight:600}button.primary{background:#1d6b52;color:#fff;border-color:#1d6b52}button.soft,.btn{background:#f2f5f7}.btn{display:inline-block;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;font-weight:600}button.danger{color:#a52d2d}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.student{min-height:116px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:13px 13px 30px;background:#fff;border:1px solid #dce2e7;touch-action: manipulation;user-select:none;-webkit-user-select:none}
+.student.pressed{transform:scale(.985);background:#f1f7f4} /* bleibt gedrückt, bis die Eingabe gespeichert ist (Karte wird dann neu aufgebaut) */.student .firstname{font-weight:800;font-size:17px;line-height:1.2}.student .surname{font-weight:400;font-size:13px;color:#66717d}.student .counts{position:absolute;bottom:0;left:10px;height:28px;display:flex;align-items:center;gap:4px;font-size:13px;pointer-events:none}.student .today{font-weight:700;color:#9aa4ae}.student .today.has{color:#1d6b52}.student .total{font-weight:400;color:#8a95a0;font-size:12px}
+.student{position:relative;transition:background .15s,border-color .15s,transform .1s;-webkit-touch-callout:none}
+.student.confirming{transition-timing-function:linear;transition-duration:var(--double,300ms),var(--double,300ms),.1s;background:#bfe8d1;border-color:#1d6b52}
+.student.holding{transition-duration:.25s,.25s,.1s;background:#fde58a;border-color:#d9a900}
+.student.holding.red{transition-duration:var(--redfade,250ms),var(--redfade,250ms),.1s;transition-timing-function:linear;background:#e57373;border-color:#b83a3a}
+.student.flash-correct{background:#bfe8d1;border-color:#1d6b52}
+.student.flash-partial{background:#fde58a;border-color:#d9a900}
+.student.flash-wrong{background:#e57373;border-color:#b83a3a}
+.student.fadeout{transition-duration:var(--fade,900ms),var(--fade,900ms),.1s;transition-timing-function:ease-out}
+.star-fx{position:fixed;z-index:50;pointer-events:none;font-size:110px;line-height:1;transform:translate(-50%,-50%);animation:starOut .9s ease-out forwards}
+@keyframes starOut{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-190%) scale(1.5) rotate(25deg)}}
+.editing .student{border:2px dashed #7a8a99;cursor:pointer}
+.editing .legend{display:none}
+.editing #students .student::after{content:'✎';position:absolute;top:6px;right:9px;font-size:14px;color:#66717d}
+dialog{border:1px solid #cbd3da;border-radius:14px;padding:20px;width:min(380px,92vw);color:#18212b}
+dialog::backdrop{background:rgba(20,30,40,.4)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.field input{width:100%}
+.dlg-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button+button{margin-left:-1px}
+.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.student.dragging{opacity:.3}
+.drop{outline:3px dashed #1d6b52;outline-offset:2px;background:#e3f3ea!important}
+.planScroll{overflow-x:auto;margin-top:14px}
+.plangrid,.pool{display:grid;gap:10px}
+.pool{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.plan .student{min-height:92px;padding:9px 9px 30px}.plan .firstname{font-size:15px}
+.slot{min-height:92px;border-radius:12px;border:2px dashed transparent}
+.editing .slot{border-color:#cbd3da;background:#fafbfc;cursor:pointer}
+.student.sel{outline:3px solid #1d6b52;outline-offset:2px}
+.board{background:#e6ebef;color:#66717d;text-align:center;font-size:12px;font-weight:600;letter-spacing:.08em;padding:6px;border-radius:8px;margin-top:14px}
+.info{position:absolute;bottom:0;right:0;width:28px;height:28px;background:#f0f2f5;border-radius:8px 0 8px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#66717d;font-size:14px;font-weight:700;line-height:1}
+.info:hover{background:#e3e7eb}
+.linkbtn{border:0;background:none;padding:0;color:#1d6b52;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}
+.sumrow{display:flex;gap:8px}.sum{flex:1;text-align:center;background:#f4f6f8;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;font-size:18px}.sum small{font-size:11px;color:#66717d;line-height:1.2}
+.detail-list{max-height:42vh;overflow:auto}
+.datatools{margin:30px 2px 6px;padding-top:18px;border-top:2px dashed #b9c2ca}.datatools h2{color:#4d5964}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.15em}.mk{font-style:normal}
+.last{font-size:19px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#4d5964}.legend span{white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.notice{background:#eef6f2;border:1px solid #cfe4d9;padding:10px 12px;border-radius:9px;font-size:13px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f2}th{color:#66717d;font-weight:600}
+.empty{padding:18px;text-align:center;color:#75808a;font-size:14px}.hidden{display:none!important}
+footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 2px}
+@media(max-width:520px){header{padding:10px 12px}#today{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student{min-height:86px;padding:11px 11px 30px}.controls>*{flex:1}.controls button{flex:initial}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="row">
+  <div class="titlebox"><h1>Mitarbeit</h1><span class="muted" id="today"></span></div>
+  <div class="controls">
+   <select id="classSelect" aria-label="Klasse"></select>
+   <button id="addClass" class="soft">+ Klasse</button>
+   <button id="editMode" class="soft">✎ Editieren</button>
+  </div>
+ </div>
+ <div id="editBar" class="notice hidden">
+  <div id="editHintWrap" class="muted" style="margin-bottom:9px"><b>Editiermodus:</b> Schüler/in antippen zum Bearbeiten oder Löschen. Beiträge werden gerade nicht erfasst.</div>
+  <div class="controls">
+   <button id="addStudent" class="soft">+ Schüler/in</button>
+   <label class="btn" style="cursor:pointer">CSV importieren <input id="importFile" type="file" accept=".csv,text/csv" style="display:none"></label>
+   <button id="renameClass" class="soft">Klasse umbenennen</button>
+   <button id="deleteClass" class="soft danger">Klasse löschen</button>
+  </div>
+ </div>
+</div></header>
+<main>
+<div id="warn" class="notice hidden" role="alert" style="background:#fdecec;border-color:#f1b9b9;color:#7a1f1f;margin:0 0 14px"></div>
+<section class="panel">
+ <div class="row" style="margin-bottom:13px"><div class="controls"><h2 style="margin:0">Schüler</h2><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div><span class="muted" id="classCount"></span></div>
+ <div class="legend"><span><i class="mk" data-r="correct"></i> Klick: richtig</span><span><i class="mk" data-r="excellent"></i> Doppelklick: hervorragend</span><span><i class="mk" data-r="partial"></i> Lang drücken: teilweise richtig</span><span><i class="mk" data-r="wrong"></i> Länger drücken: falsch</span></div>
+ <div class="grid" id="students" style="margin-top:14px"></div>
+ <div id="planWrap" class="hidden">
+  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Editiermodus:</b> Schüler/innen auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
+  <div id="planBar" class="notice hidden"><div class="controls">
+   <span>Spalten <button type="button" class="soft dim" data-dim="cols" data-d="-1">−</button> <b id="colsVal"></b> <button type="button" class="soft dim" data-dim="cols" data-d="1">+</button></span>
+   <span>Reihen <button type="button" class="soft dim" data-dim="rows" data-d="-1">−</button> <b id="rowsVal"></b> <button type="button" class="soft dim" data-dim="rows" data-d="1">+</button></span>
+   <button id="planFill" type="button" class="soft">Alphabetisch füllen</button>
+   <button id="planClear" type="button" class="soft danger">Plan leeren</button>
+  </div></div>
+  <div id="selBar" class="notice hidden"><div class="controls"><b id="selName"></b><button id="selEdit" type="button" class="soft">Bearbeiten</button><button id="selUnplace" type="button" class="soft">Vom Plan nehmen</button><button id="selCancel" type="button" class="soft">Abbrechen</button></div></div>
+  <div class="board">TAFEL / LEHRERPULT</div>
+  <div class="planScroll plan"><div id="plan" class="plangrid"></div></div>
+  <div id="poolWrap" class="hidden"><h2 style="margin:18px 0 10px" class="muted">Nicht platziert<span id="poolHint"></span></h2><div id="pool" class="pool plan"></div></div>
+ </div>
+ <div id="noStudents" class="empty hidden">Noch keine Schüler vorhanden. Importiere eine CSV-Liste oder füge Namen einzeln hinzu.</div>
+</section>
+<section class="panel">
+ <div class="row"><h2>Letzte erfasste Beiträge</h2></div>
+ <div id="recent"></div>
+</section>
+<div class="datatools">
+ <h2>Daten sichern und exportieren</h2>
+ <div class="controls">
+  <button id="backup" class="primary">Sicherung herunterladen (JSON)</button>
+  <label class="btn" style="cursor:pointer">Sicherung wiederherstellen <input id="restore" type="file" accept=".json,application/json" style="display:none"></label>
+  <button id="export" class="soft">Beiträge als CSV exportieren</button>
+ </div>
+ <p class="muted">Die Daten werden lokal in diesem Browser gespeichert. Exportiere regelmäßig eine Sicherungsdatei, besonders vor Geräte- oder Browserwechseln.</p>
+</div>
+<footer>Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Schülerdaten die Datenschutzvorgaben deiner Schule. Der CSV-Import benötigt die Spalten „Vorname“ und „Nachname“ (oder „Langname“); es werden keine externen Bibliotheken geladen.</footer>
+</main>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<script>
+const KEY='muendlicheMitarbeitPrototype_v1';
+let data;
+let pending={}, timers={};
+const labels={wrong:'Falsch',partial:'Teilweise richtig',correct:'Richtig',excellent:'Hervorragend'};
+const COLORS={wrong:'#c94a4a',partial:'#f0c419',correct:'#1d6b52',excellent:'#e89b0c'};
+const circle=c=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="${c}"/></svg>`;
+const star=c=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,0.6 10.2,5.5 15.5,6 11.5,9.5 12.7,14.8 8,12 3.3,14.8 4.5,9.5 0.5,6 5.8,5.5" fill="${c}"/></svg>`;
+const marks={wrong:circle(COLORS.wrong),partial:circle(COLORS.partial),correct:circle(COLORS.correct),excellent:star(COLORS.excellent)};
+const LONG=500, LONGER=1600; // Dauer (ms) für „lang“ bzw. „länger“ drücken
+const RED_FADE=250; // Dauer (ms) des Übergangs Gelb → Rot. Rot ist bei LONGER voll erreicht, gespeichert wird „falsch“ schon bei Halbzeit des Übergangs
+const FADE=900, FADE_DELAY=150; // Ausblenden der Kartenfarbe nach dem Speichern: Dauer (ms) und Wartezeit davor
+const DOUBLE=300; // Zeitfenster (ms) für den zweiten Klick eines Doppelklicks; danach zählt es als Einzelklick
+const legacy={bad:'wrong',ok:'partial',expected:'correct',great:'excellent'};
+function newId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
+function defaultData(){return {classes:[{id:'klasse-1',name:'Klasse 1',students:[],entries:[]}],active:'klasse-1'}}
+// Prüft/repariert Daten (Laden, Sicherung wiederherstellen, anderer Tab). Wirft bei unbrauchbaren Daten.
+function migrate(d){
+ if(!d||typeof d!=='object'||!Array.isArray(d.classes))throw Error('invalid');
+ const okDim=n=>Number.isInteger(n)&&n>=1&&n<=12;
+ d.classes=d.classes.filter(c=>c&&typeof c==='object').map((c,i)=>{
+  c.id=typeof c.id==='string'&&c.id?c.id:'c-'+newId();
+  c.name=String(c.name??('Klasse '+(i+1)));
+  c.students=(Array.isArray(c.students)?c.students:[]).filter(s=>s&&typeof s==='object'&&typeof s.id==='string');
+  c.entries=(Array.isArray(c.entries)?c.entries:[]).filter(e=>e&&typeof e==='object'&&typeof e.studentId==='string').map(e=>{
+   if(legacy[e.rating])e.rating=legacy[e.rating];
+   if(typeof e.id!=='string'||!e.id)e.id=newId();
+   e.date=String(e.date||'');return e;
+  }).filter(e=>labels[e.rating]);
+  if(c.seating&&(!okDim(c.seating.cols)||!okDim(c.seating.rows)||!c.seating.pos||typeof c.seating.pos!=='object'))delete c.seating;
+  return c;
+ });
+ if(!d.classes.length)throw Error('invalid');
+ if(!d.classes.some(c=>c.id===d.active))d.active=d.classes[0].id;
+ if(d.view!=='plan')d.view='list';
+ return d;
+}
+let startupWarn='';
+function load(){
+ let raw=null;
+ try{raw=localStorage.getItem(KEY);return raw?migrate(JSON.parse(raw)):defaultData()}
+ catch(e){
+  if(raw){try{localStorage.setItem(KEY+'_defekt',raw)}catch(_){}
+   startupWarn='Die gespeicherten Daten waren beschädigt und konnten nicht geladen werden. Eine Kopie liegt im Browser-Speicher unter „'+KEY+'_defekt“. Falls du eine Sicherung hast, stelle sie unten wieder her.'}
+  return defaultData();
+ }
+}
+data=load();
+const $=id=>document.getElementById(id);
+function today(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function showWarn(msg,kind){const w=$('warn');w.textContent=msg;w.dataset.kind=kind||'';w.classList.toggle('hidden',!msg)}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));if($('warn').dataset.kind==='save')showWarn('')}
+ catch(e){showWarn('⚠ Speichern im Browser ist fehlgeschlagen (Speicher voll oder blockiert). Bitte jetzt unten eine Sicherung herunterladen, sonst gehen Änderungen beim Schließen verloren.','save')}
+ render();
+}
+function current(){return data.classes.find(c=>c.id===data.active)||data.classes[0]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function studentParts(s){
+ if(s.lastName!==undefined || s.firstName!==undefined) return {last:s.lastName||'',first:s.firstName||''};
+ const bits=String(s.name||'').trim().split(/\s+/); return {last:bits.slice(1).join(' '),first:bits[0]||''};
+}
+function studentDisplay(s){const p=studentParts(s);return [p.first,p.last].filter(Boolean).join(' ')}
+
+function render(){
+ document.body.classList.toggle('editing',editing);$('editBar').classList.toggle('hidden',!editing);
+ $('editMode').classList.toggle('primary',editing);$('editMode').classList.toggle('soft',!editing);$('editMode').textContent=editing?'✓ Fertig':'✎ Editieren';
+ const sel=$('classSelect');sel.innerHTML=data.classes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel.value=data.active;
+ const c=current();$('classCount').textContent=`${c.students.length} Schüler/innen · ${c.entries.length} erfasste Beiträge`;
+ if(selected&&!c.students.some(s=>s.id===selected))selected=null;
+ const plan=data.view==='plan';
+ $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
+ $('editHintWrap').classList.toggle('hidden',plan);$('planHint').classList.toggle('hidden',!(plan&&editing));
+ $('students').classList.toggle('hidden',plan);$('planWrap').classList.toggle('hidden',!plan);
+ $('noStudents').classList.toggle('hidden',c.students.length>0);
+ if(plan)renderPlan(c);
+ else{const host=$('students');host.innerHTML='';c.students.forEach(s=>host.appendChild(buildCard(s,c)))}
+ const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Schüler/in</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
+}
+let selected=null;
+function buildCard(s,c){
+ const es=c.entries.filter(e=>e.studentId===s.id),td=today(),nToday=es.filter(e=>e.date===td).length;
+ const b=document.createElement('button');b.className='student';b.type='button';
+ const parts=studentParts(s);
+ b.innerHTML=`<span class="firstname">${esc(parts.first)}</span><span class="surname">${esc(parts.last)}</span><span class="counts" title="${nToday} heute, ${es.length} gesamt"><span class="today${nToday?' has':''}">${nToday}</span><span class="total">(${es.length})</span></span>`;
+ b.dataset.id=s.id;
+ if(fade&&fade.id===s.id)b.classList.add('flash-'+fade.rating);
+ if(!editing){
+  const i=document.createElement('span');i.className='info';i.setAttribute('role','button');i.title='Beiträge anzeigen';i.setAttribute('aria-label','Beiträge anzeigen');i.textContent='i';
+  ['pointerdown','pointerup','pointercancel'].forEach(ev=>i.addEventListener(ev,e=>e.stopPropagation()));
+  i.addEventListener('click',e=>{e.stopPropagation();studentDetail(s.id)});
+  b.appendChild(i);
+ }
+ if(editing&&data.view==='plan'){b.onclick=()=>pickStudent(s.id);if(selected===s.id)b.classList.add('sel');attachDrag(b,s.id)}
+ else if(editing)b.onclick=()=>studentDialog(s);
+ else attachPress(b,s.id);
+ return b;
+}
+function ensureSeating(c){
+ if(!c.seating)c.seating={cols:6,rows:5,pos:{}};
+ return c.seating;
+}
+let dragSuppressUntil=0;
+function swapPos(a,b){
+ const sg=ensureSeating(current()),pa=sg.pos[a],pb=sg.pos[b];
+ if(pb)sg.pos[a]=pb;else delete sg.pos[a];
+ if(pa)sg.pos[b]=pa;else delete sg.pos[b];
+}
+function pickStudent(id){
+ if(Date.now()<dragSuppressUntil)return;
+ if(!selected){selected=id;render();return}
+ if(selected===id){selected=null;render();return}
+ swapPos(selected,id);selected=null;save();
+}
+function attachDrag(el,id){
+ let sx=0,sy=0,active=false,dragging=false,ghost=null,hl=null;
+ el.style.touchAction='none';
+ const clear=()=>{if(ghost)ghost.remove();ghost=null;el.classList.remove('dragging');if(hl)hl.classList.remove('drop');hl=null;active=dragging=false};
+ const targetAt=(x,y)=>{
+  const n=document.elementFromPoint(x,y);if(!n)return null;
+  const slot=n.closest('.slot');if(slot)return slot;
+  const card=n.closest('.student[data-id]');if(card&&card.dataset.id!==id)return card;
+  return n.closest('#poolWrap');
+ };
+ el.addEventListener('pointerdown',e=>{if(e.button!==0)return;sx=e.clientX;sy=e.clientY;active=true;dragging=false;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(!active)return;
+  if(!dragging){
+   if(Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;
+   dragging=true;selected=null;
+   ghost=el.cloneNode(true);ghost.classList.add('drag-ghost');ghost.classList.remove('sel');ghost.style.width=el.offsetWidth+'px';document.body.appendChild(ghost);
+   el.classList.add('dragging');
+  }
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  const tg=targetAt(e.clientX,e.clientY);
+  if(tg!==hl){if(hl)hl.classList.remove('drop');hl=tg;if(hl)hl.classList.add('drop')}
+ });
+ el.addEventListener('pointerup',e=>{
+  if(!active)return;
+  if(!dragging){active=false;return}
+  const tg=targetAt(e.clientX,e.clientY);
+  clear();dragSuppressUntil=Date.now()+350;
+  if(!tg)return;
+  const sg=ensureSeating(current());
+  if(tg.classList.contains('slot'))sg.pos[id]=[Number(tg.dataset.r),Number(tg.dataset.c)];
+  else if(tg.id==='poolWrap')delete sg.pos[id];
+  else swapPos(id,tg.dataset.id);
+  save();
+ });
+ el.addEventListener('pointercancel',clear);
+}
+function placeAt(r,col){
+ if(!selected)return;
+ ensureSeating(current()).pos[selected]=[r,col];selected=null;save();
+}
+function renderPlan(c){
+ const sg=ensureSeating(c),occ={};
+ c.students.forEach(s=>{const p=sg.pos[s.id];if(p&&p[0]<sg.rows&&p[1]<sg.cols)occ[p[0]+','+p[1]]=s});
+ const placed=new Set(Object.values(occ).map(s=>s.id));
+ $('colsVal').textContent=sg.cols;$('rowsVal').textContent=sg.rows;
+ $('planBar').classList.toggle('hidden',!editing);
+ const sel=selected&&c.students.find(s=>s.id===selected);
+ $('selBar').classList.toggle('hidden',!(editing&&sel));
+ if(sel){$('selName').textContent=studentDisplay(sel);$('selUnplace').classList.toggle('hidden',!placed.has(sel.id))}
+ const plan=$('plan');plan.style.gridTemplateColumns=`repeat(${sg.cols},minmax(104px,1fr))`;plan.innerHTML='';
+ for(let r=0;r<sg.rows;r++)for(let col=0;col<sg.cols;col++){
+  const s=occ[r+','+col];
+  if(s)plan.appendChild(buildCard(s,c));
+  else{const d=document.createElement('div');d.className='slot';d.dataset.r=r;d.dataset.c=col;if(editing)d.onclick=()=>placeAt(r,col);plan.appendChild(d)}
+ }
+ const rest=c.students.filter(s=>!placed.has(s.id));
+ $('poolWrap').classList.toggle('hidden',!rest.length&&!editing);
+ $('poolHint').textContent=editing?' (hierher ziehen, um vom Plan zu nehmen)':'';
+ const pool=$('pool');pool.innerHTML='';rest.forEach(s=>pool.appendChild(buildCard(s,c)));
+}
+document.querySelectorAll('.dim').forEach(b=>b.onclick=()=>{
+ const sg=ensureSeating(current()),k=b.dataset.dim;
+ sg[k]=Math.min(12,Math.max(1,sg[k]+Number(b.dataset.d)));selected=null;save();
+});
+$('planFill').onclick=()=>{
+ const c=current(),sg=ensureSeating(c);
+ const sorted=[...c.students].sort((a,b)=>studentDisplay(a).localeCompare(studentDisplay(b),'de'));
+ sg.rows=Math.min(12,Math.max(sg.rows,Math.ceil(sorted.length/sg.cols)));sg.pos={};
+ sorted.slice(0,sg.rows*sg.cols).forEach((s,i)=>{sg.pos[s.id]=[Math.floor(i/sg.cols),i%sg.cols]});
+ selected=null;save();
+};
+$('planClear').onclick=()=>{ensureSeating(current()).pos={};selected=null;save()};
+$('selEdit').onclick=()=>{const s=current().students.find(x=>x.id===selected);if(s)studentDialog(s)};
+$('selUnplace').onclick=()=>{delete ensureSeating(current()).pos[selected];selected=null;save()};
+$('selCancel').onclick=()=>{selected=null;render()};
+$('viewList').onclick=()=>{data.view='list';selected=null;save()};
+$('viewPlan').onclick=()=>{data.view='plan';selected=null;save()};
+// Nach dem Speichern wird die Karte neu aufgebaut. Die neue Karte startet in der Farbe der Bewertung (ohne Übergang,
+// damit es nahtlos an die Farbe der alten Karte anschließt) und blendet die Farbe dann langsam aus.
+let fade=null;
+function record(studentId,rating){
+ const c=current();c.entries.unshift({id:newId(),studentId,rating,date:today()});
+ const f=fade={id:studentId,rating};
+ save();
+ setTimeout(()=>{
+  if(fade!==f)return;fade=null;
+  const card=document.querySelector(`.student[data-id="${CSS.escape(studentId)}"]`);if(!card)return;
+  card.classList.add('fadeout');card.classList.remove('flash-'+rating);
+  setTimeout(()=>card.classList.remove('fadeout'),FADE+100);
+ },FADE_DELAY);
+}
+document.documentElement.style.setProperty('--double',DOUBLE+'ms');document.documentElement.style.setProperty('--redfade',RED_FADE+'ms');document.documentElement.style.setProperty('--fade',FADE+'ms');
+function starFx(el){
+ const r=el.getBoundingClientRect(),s=document.createElement('span');
+ s.className='star-fx';s.innerHTML=marks.excellent;s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';
+ s.addEventListener('animationend',()=>s.remove());document.body.appendChild(s);
+}
+function attachPress(el,id){
+ let downAt=0,longDone=false,clicks=0,clickTimer=null,down=false;
+ const holdTimers=[],later=(fn,ms)=>holdTimers.push(setTimeout(fn,ms)),vib=p=>{if(navigator.vibrate)navigator.vibrate(p)};
+ const clearHold=()=>{holdTimers.splice(0).forEach(clearTimeout);el.classList.remove('holding','red')};
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  down=true;downAt=Date.now();longDone=false;el.classList.remove('confirming');el.classList.add('pressed');
+  // Färbung läuft so an, dass sie genau zum Schwellenwert voll gelb (LONG) bzw. rot (LONGER) ist
+  later(()=>el.classList.add('holding'),LONG-250);later(()=>vib(30),LONG);
+  later(()=>el.classList.add('red'),LONGER-RED_FADE);later(()=>vib([30,60,30]),LONGER-RED_FADE/2);
+ });
+ el.addEventListener('pointerup',e=>{
+  if(e.button!==0||!down)return;
+  down=false;clearHold();
+  const duration=Date.now()-downAt;
+  if(duration>=LONGER-RED_FADE/2){longDone=true;clearTimeout(clickTimer);clicks=0;record(id,'wrong');}
+  else if(duration>=LONG){longDone=true;clearTimeout(clickTimer);clicks=0;record(id,'partial');}
+  else if(!longDone){
+   clicks++;clearTimeout(clickTimer);
+   if(clicks>=2){el.classList.remove('confirming');starFx(el)}else el.classList.add('confirming'); // Grün läuft während des Doppelklick-Fensters ein
+   // Grün erst, wenn nach dem ersten Klick kein zweiter folgte (also wirklich „richtig“ gespeichert wird)
+   clickTimer=setTimeout(()=>{const n=clicks;clicks=0;record(id,n===1?'correct':'excellent')},DOUBLE);
+  }
+ });
+ const cancel=()=>{down=false;el.classList.remove('confirming','pressed');clearHold();clearTimeout(clickTimer);clicks=0};
+ el.addEventListener('pointercancel',cancel);
+ el.addEventListener('pointerleave',()=>{if(down)cancel()});
+}
+$('classSelect').addEventListener('change',e=>{data.active=e.target.value;selected=null;save()});
+// ---------- Dialog & Editieren ----------
+let editing=false;
+const dlg=$('dlg');
+function openDialog({title,fields,saveLabel='Speichern',onSave,onDelete,deleteLabel='Löschen',deleteWarn}){
+ const form=$('dlgForm');
+ form.innerHTML=`<h2>${esc(title)}</h2>`+fields.map((f,i)=>`<label class="field"><span class="muted">${esc(f.label)}</span><input name="f${i}" value="${esc(f.value||'')}" autocomplete="off"></label>`).join('')
+  +`<div class="dlg-actions">${onDelete?`<button type="button" class="danger" id="dlgDel">${esc(deleteLabel)}</button>`:''}<span style="flex:1"></span><button type="button" class="soft" id="dlgCancel">Abbrechen</button>${fields.length?`<button type="submit" class="primary">${esc(saveLabel)}</button>`:''}</div>${onDelete&&deleteWarn?`<div class="muted hidden" id="dlgWarn" style="margin-top:10px">${esc(deleteWarn)}</div>`:''}`;
+ form.onsubmit=e=>{e.preventDefault();const v=fields.map((f,i)=>form.elements['f'+i].value.trim());if(onSave(v)!==false)dlg.close()};
+ $('dlgCancel').onclick=()=>dlg.close();
+ if(onDelete){let armed=false;$('dlgDel').onclick=()=>{
+  if(!armed){armed=true;$('dlgDel').textContent='Wirklich löschen?';$('dlgDel').classList.add('armed');const w=$('dlgWarn');if(w)w.classList.remove('hidden');return}
+  onDelete();dlg.close();
+ }}
+ dlg.showModal();const first=form.elements['f0'];if(first){first.focus();first.select()}
+}
+function studentDialog(s){
+ const c=current(),p=s?studentParts(s):{last:'',first:''};
+ const n=s?c.entries.filter(e=>e.studentId===s.id).length:0;
+ openDialog({
+  title:s?'Schüler/in bearbeiten':'Schüler/in hinzufügen',
+  fields:[{label:'Vorname',value:p.first},{label:'Nachname',value:p.last}],
+  onSave:([first,last])=>{
+   if(!last&&!first)return false;
+   if(s){s.lastName=last;s.firstName=first;delete s.name}
+   else c.students.push({id:'s-'+Date.now()+Math.random(),lastName:last,firstName:first});
+   save();
+  },
+  onDelete:s?()=>{c.students=c.students.filter(x=>x.id!==s.id);c.entries=c.entries.filter(e=>e.studentId!==s.id);save()}:null,
+  deleteWarn:`${n} erfasste ${n===1?'Beitrag wird':'Beiträge werden'} ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden.`
+ });
+}
+function fmtDate(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?`${m[3]}.${m[2]}.${m[1]}`:d}
+function studentDetail(id){
+ const c=current(),s=c.students.find(x=>x.id===id);if(!s)return;
+ const es=c.entries.filter(e=>e.studentId===id),cnt=r=>es.filter(e=>e.rating===r).length;
+ const form=$('dlgForm'),keep=form.querySelector('.detail-list')?.scrollTop||0;
+ form.onsubmit=e=>e.preventDefault();
+ form.innerHTML=`<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><h2 style="margin:0">${esc(studentDisplay(s))}</h2><button type="button" class="soft" id="dClose">Schließen</button></div>
+  <div class="sumrow">${['correct','excellent','partial','wrong'].map(r=>`<span class="sum">${marks[r]} <b>${cnt(r)}</b><small>${labels[r]}</small></span>`).join('')}</div>
+  <div class="muted" style="margin:12px 0 6px">${es.length} ${es.length===1?'Beitrag':'Beiträge'}</div>
+  <div class="detail-list">${es.length?`<table><tbody>${es.map(e=>`<tr><td>${esc(fmtDate(e.date))}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-d" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge.</div>'}</div>`;
+ form.querySelectorAll('.del-d').forEach(b=>b.onclick=()=>{c.entries=c.entries.filter(x=>x.id!==b.dataset.id);save();studentDetail(id)});
+ $('dClose').onclick=()=>dlg.close();
+ if(!dlg.open)dlg.showModal();
+ const l=form.querySelector('.detail-list');if(l)l.scrollTop=keep;
+}
+function renameClassDialog(){
+ const c=current();
+ openDialog({title:'Klasse umbenennen',fields:[{label:'Name der Klasse',value:c.name}],onSave:([name])=>{if(!name)return false;c.name=name;save()}});
+}
+function deleteClassDialog(){
+ const c=current();
+ if(data.classes.length===1){alert('Die letzte Klasse kann nicht gelöscht werden.');return}
+ openDialog({title:`Klasse „${c.name}“ löschen`,fields:[],saveLabel:'Abbrechen',onSave:()=>{},onDelete:()=>{data.classes=data.classes.filter(x=>x.id!==c.id);data.active=data.classes[0].id;save()},deleteLabel:'Klasse löschen',
+  deleteWarn:`${c.students.length} Schüler/innen und ${c.entries.length} Beiträge werden gelöscht. Das kann nicht rückgängig gemacht werden.`});
+}
+$('addClass').onclick=()=>openDialog({title:'Neue Klasse',fields:[{label:'Name der Klasse'}],saveLabel:'Anlegen',onSave:([name])=>{if(!name)return false;const c={id:'c-'+Date.now(),name,students:[],entries:[]};data.classes.push(c);data.active=c.id;save()}});
+$('addStudent').onclick=()=>studentDialog(null);
+$('editMode').onclick=()=>{editing=!editing;selected=null;render()};
+$('renameClass').onclick=renameClassDialog;
+$('deleteClass').onclick=deleteClassDialog;
+
+$('recent').addEventListener('click',e=>{
+ const l=e.target.closest('.stu-link');if(l){studentDetail(l.dataset.id);return}
+ const b=e.target.closest('.del-entry');if(!b)return;
+ const c=current();c.entries=c.entries.filter(x=>x.id!==b.dataset.id);save();
+});
+$('backup').onclick=()=>download(JSON.stringify(data,null,2),'mitarbeit-sicherung-'+today()+'.json','application/json');
+$('restore').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ let d;
+ try{d=migrate(JSON.parse(await f.text()))}
+ catch(err){alert('Die Datei ist keine gültige Sicherung.');e.target.value='';return}
+ if(confirm('Die aktuellen Daten durch die Sicherung ersetzen?')){data=d;selected=null;if(dlg.open)dlg.close();save();alert('Sicherung wurde geladen.')}
+ e.target.value='';
+};
+$('export').onclick=()=>{let rows=[['Klasse','Datum','Vorname','Nachname','Bewertung']];data.classes.forEach(c=>c.entries.forEach(e=>{let s=c.students.find(x=>x.id===e.studentId),p=s?studentParts(s):{last:'',first:'(entfernt)'};rows.push([c.name,e.date,p.first,p.last,labels[e.rating]])}));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(csv,'mitarbeit-export-'+today()+'.csv','text/csv;charset=utf-8')};
+function download(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const rows=parseCSV((await readCsvText(f)).replace(/^\ufeff/,''));
+  if(!rows.length)throw Error('Die Datei ist leer.');
+  const headers=rows[0].map(x=>String(x).trim().toLowerCase());
+  let lastIdx=headers.indexOf('nachname'); if(lastIdx<0)lastIdx=headers.indexOf('langname');
+  const firstIdx=headers.indexOf('vorname');
+  if(lastIdx<0 || firstIdx<0)throw Error('Es müssen Spalten mit den Überschriften „Vorname“ und „Nachname“ (oder „Langname“) vorhanden sein.');
+  const names=rows.slice(1).map(r=>({lastName:String(r[lastIdx]??'').trim(),firstName:String(r[firstIdx]??'').trim()}))
+   .filter(x=>x.lastName||x.firstName);
+  if(!names.length)throw Error('Unter den Überschriften wurden keine Schülernamen gefunden.');
+  const c=current();let added=0,updated=0;
+  names.forEach(person=>{
+   const exists=c.students.find(s=>{const p=studentParts(s);return p.last.toLowerCase()===person.lastName.toLowerCase()&&p.first.toLowerCase()===person.firstName.toLowerCase()});
+   if(!exists){c.students.push({id:'s-'+Date.now()+Math.random(),...person});added++}
+  });
+  save();alert(`${added} Schüler/innen importiert. Bereits vorhandene Namen wurden übersprungen.`);
+ }catch(err){alert('Import fehlgeschlagen: '+err.message)}e.target.value='';
+};
+async function readCsvText(f){
+ const buf=await f.arrayBuffer();
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
+ catch(e){return new TextDecoder('windows-1252').decode(buf)} // Excel-„CSV“ ist meist Windows-1252
+}
+function parseCSV(text){
+ const lines=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if((ch===';'||ch===','||ch==='\t')&&!quoted){row.push(cell.trim());cell=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))lines.push(row);row=[];cell=''}
+  else cell+=ch;
+ }
+ row.push(cell.trim());if(row.some(v=>v!==''))lines.push(row);return lines;
+}
+$('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+window.addEventListener('storage',e=>{
+ if(e.key!==KEY||!e.newValue)return;
+ try{data=migrate(JSON.parse(e.newValue));selected=null;if(dlg.open)dlg.close();render()}catch(err){}
+});
+document.querySelectorAll('.mk').forEach(e=>e.innerHTML=marks[e.dataset.r]);
+if(startupWarn)showWarn(startupWarn,'startup');
+render();
+</script>
+</body></html>
