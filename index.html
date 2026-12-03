@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1d6b52">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Mitarbeit">
@@ -14,6 +14,12 @@
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f4f6f8}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 16px}.titlebox{display:flex;align-items:baseline;gap:12px}
+/* Als installierte Desktop-App: die Kopfzeile sitzt in der Titelleiste, hält Abstand zu den Fensterknöpfen
+   (die der Browser meldet), und ihr freier Platz verschiebt das Fenster. */
+@media (display-mode: window-controls-overlay){
+ header{min-height:env(titlebar-area-height,0px);padding-left:calc(env(titlebar-area-x,0px) + 16px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag;app-region:drag}
+ header button,header select,header a,header label,header input{-webkit-app-region:no-drag;app-region:no-drag}
+}
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
 main{max-width:980px;margin:14px auto;padding:0 16px 40px}.toolbar,.panel{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin-bottom:14px}

@@ -6,8 +6,12 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "background_color": "#f4f6f8",
-  "theme_color": "#1d6b52",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",
