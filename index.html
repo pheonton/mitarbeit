@@ -13,13 +13,13 @@
 <title>Mitarbeit</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#fff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 0}header .wrap{padding:0 16px}.headleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:none;border-radius:8px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}header{padding:10px 0}header .wrap{padding:0 16px}.headleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:none;border-radius:8px}
 /* Installierte App: Symbol und großer Titel. Auf dem Desktop zeigt die normale Titelleiste des Fensters Symbol und Titel
    bereits an, dort blenden wir unseren Titel aus (sonst doppelt). Nur in der Titelleisten-Variante (window-controls-overlay),
    in der unsere Kopfzeile die Titelleiste ersetzt, zeigen wir Symbol und Titel selbst. Reihenfolge ist wichtig. */
-@media (display-mode: standalone) and (hover:none){.brand-icon{display:block}.brand h1{font-size:26px}}
+@media (display-mode: standalone) and (hover:none){.brand-icon{display:block}.brand h1{font-size:18px}}
 @media (display-mode: standalone) and (hover:hover){.brand{display:none}}
-@media (display-mode: window-controls-overlay){.brand{display:flex}.brand-icon{display:block}.brand h1{font-size:26px}}
+@media (display-mode: window-controls-overlay){.brand{display:flex}.brand-icon{display:block}.brand h1{font-size:18px}}
 /* Als installierte Desktop-App: die Kopfzeile sitzt in der Titelleiste, hält Abstand zu den Fensterknöpfen
    (die der Browser meldet), und ihr freier Platz verschiebt das Fenster. */
 @media (display-mode: window-controls-overlay){
@@ -30,8 +30,8 @@
  header button,header select,header a,header label,header input{-webkit-app-region:no-drag;app-region:no-drag}
 }
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
-main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
+h1{font-size:18px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
+main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}.panel{margin:0 0 22px}.panel+.panel{padding-top:18px}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;background:#fff;color:#18212b}
 button{cursor:pointer;font-weight:600}button.primary{background:#1d6b52;color:#fff;border-color:#1d6b52}button.soft,.btn{background:#f2f5f7}.btn{display:inline-block;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;font-weight:600}button.danger{color:#a52d2d}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -67,8 +67,9 @@ button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
 .plan .student{min-height:92px;padding:9px 9px 30px}.plan .firstname{font-size:15px}
 .slot{min-height:92px;border-radius:12px;border:2px dashed transparent}
 .editing .slot{border-color:#cbd3da;background:#fafbfc;cursor:pointer}
+.pool{min-height:92px;border-radius:12px;border:2px dashed transparent;padding:0}
+.editing .pool{border-color:#cbd3da;background:#fafbfc}
 .student.sel{outline:3px solid #1d6b52;outline-offset:2px}
-.board{background:#e6ebef;color:#66717d;text-align:center;font-size:12px;font-weight:600;letter-spacing:.08em;padding:6px;border-radius:8px;margin-top:14px}
 .info{position:absolute;bottom:0;right:0;width:28px;height:28px;background:#f0f2f5;border-radius:8px 0 8px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#66717d;font-size:14px;font-weight:700;line-height:1}
 .info:hover{background:#e3e7eb}
 .linkbtn{border:0;background:none;padding:0;color:#1d6b52;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}
@@ -140,7 +141,7 @@ button.small{padding:.3em .7em;font-size:.85em}
    <div class="brand"><img class="brand-icon" src="icon-192.png" alt="" width="32" height="32"><h1>Mitarbeit</h1></div>
    <button id="firstClassBtn" type="button" class="soft hidden">+ Erste Klasse anlegen</button>
    <button id="classBtn" type="button" class="soft classbtn hidden" popovertarget="classMenu" aria-label="Angezeigte Klasse"></button>
-   <span class="muted" id="today"></span>
+   <span id="today"></span>
   </div>
  </div>
 </div></header>
@@ -154,11 +155,10 @@ button.small{padding:.3em .7em;font-size:.85em}
 </div>
 <div id="mainPanels">
 <section class="panel">
- <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span><button id="planEditBtn" type="button" class="soft hidden">✎ Plätze ändern</button></span></div>
- <div class="legend"><span>Klick <i class="mk" data-r="correct"></i></span><span>Doppelklick <i class="mk" data-r="excellent"></i></span><span>Lang drücken <i class="mk" data-r="partial"></i></span><span>Länger drücken <i class="mk" data-r="wrong"></i></span></div>
+ <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span><button id="planEditBtn" type="button" class="soft hidden">✎ Anpassen</button></span></div>
  <div class="grid" id="students" style="margin-top:14px"></div>
  <div id="planWrap" class="hidden">
-  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Plätze ändern:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
+  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Anpassen:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
   <div id="planBar" class="notice hidden"><div class="controls">
    <span>Spalten <button type="button" class="soft dim" data-dim="cols" data-d="-1">−</button> <b id="colsVal"></b> <button type="button" class="soft dim" data-dim="cols" data-d="1">+</button></span>
    <span>Reihen <button type="button" class="soft dim" data-dim="rows" data-d="-1">−</button> <b id="rowsVal"></b> <button type="button" class="soft dim" data-dim="rows" data-d="1">+</button></span>
@@ -166,11 +166,11 @@ button.small{padding:.3em .7em;font-size:.85em}
    <button id="planClear" type="button" class="soft danger">Plan leeren</button>
   </div></div>
   <div id="selBar" class="notice hidden"><div class="controls"><b id="selName"></b><button id="selUnplace" type="button" class="soft">Vom Plan nehmen</button><button id="selCancel" type="button" class="soft">Abbrechen</button></div></div>
-  <div class="board">TAFEL / LEHRERPULT</div>
   <div class="planScroll plan"><div id="plan" class="plangrid"></div></div>
   <div id="poolWrap" class="hidden"><h2 style="margin:18px 0 10px" class="muted">Nicht platziert<span id="poolHint"></span></h2><div id="pool" class="pool plan"></div></div>
  </div>
  <div id="noStudents" class="empty hidden">Noch niemand angelegt. <button id="noStudentsAdd" type="button" class="soft">Lernende hinzufügen</button></div>
+ <div class="legend" style="margin-top:14px"><span>Klick <i class="mk" data-r="correct"></i></span><span>Doppelklick <i class="mk" data-r="excellent"></i></span><span>Lang drücken <i class="mk" data-r="partial"></i></span><span>Länger drücken <i class="mk" data-r="wrong"></i></span></div>
 </section>
 <section class="panel">
  <div class="row"><h2>Letzte erfasste Beiträge</h2></div>
@@ -190,7 +190,7 @@ let pending={}, timers={};
 // colorNames dient nur als Hovertext und für den CSV-Export.
 const colorNames={wrong:'Rot',partial:'Gelb',correct:'Grün',excellent:'Stern'};
 const DEFAULT_ASPECTS=[{id:'mitarbeit',name:'Mitarbeit'},{id:'vorbereitung',name:'Vorbereitung'},{id:'interaktion',name:'Interaktion'}];
-const ASPECT_COLORS={mitarbeit:'#3d4f61',vorbereitung:'#2f6db5',interaktion:'#7b4fb0'}; // Kennfarben der Aspekte (bewusst nicht die Bewertungsfarben)
+const ASPECT_COLORS={mitarbeit:'#1d6b52',vorbereitung:'#2f6db5',interaktion:'#7b4fb0'}; // Kennfarben der Aspekte (bewusst nicht die Bewertungsfarben)
 let aspect='mitarbeit'; // aktiver Aspekt; nach dem Laden immer „Mitarbeit“
 const COLORS={wrong:'#c94a4a',partial:'#f0c419',correct:'#1d6b52',excellent:'#e89b0c'};
 const circle=(c,n)=>`<svg class="ic" viewBox="0 0 16 16" role="img"><title>${n}</title><circle cx="8" cy="8" r="7" fill="${c}"/></svg>`;
@@ -266,7 +266,7 @@ function render(){
  $('aspectSeg').innerHTML=data.aspects.map(a=>`<button type="button" data-aspect="${a.id}"${a.id===aspect?` class="on" style="background:${ASPECT_COLORS[a.id]};border-color:${ASPECT_COLORS[a.id]};color:#fff"`:' class="soft"'}>${esc(a.name)}</button>`).join('');
  if(selected&&!c.students.some(s=>s.id===selected))selected=null;
  $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
- const eb=$('planEditBtn');eb.classList.toggle('hidden',!plan);eb.classList.toggle('primary',pe);eb.classList.toggle('soft',!pe);eb.textContent=pe?'✓ Fertig':'✎ Plätze ändern';
+ const eb=$('planEditBtn');eb.classList.toggle('hidden',!plan);eb.classList.toggle('primary',pe);eb.classList.toggle('soft',!pe);eb.textContent=pe?'✓ Fertig':'✎ Anpassen';
  $('planHint').classList.toggle('hidden',!pe);
  $('students').classList.toggle('hidden',plan);$('planWrap').classList.toggle('hidden',!plan);
  $('noStudents').classList.toggle('hidden',c.students.length>0);
