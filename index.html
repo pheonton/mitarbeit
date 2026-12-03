@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Mitarbeit">
 <title>Mitarbeit</title>
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f4f6f8}
-*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 16px}.headleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:none;border-radius:8px}
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}header{background:#fff;border-bottom:1px solid #dfe4e8;padding:10px 0}header .wrap{padding:0 16px}.headleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:none;border-radius:8px}
 /* Installierte App: Symbol und großer Titel. Auf dem Desktop zeigt die normale Titelleiste des Fensters Symbol und Titel
    bereits an, dort blenden wir unseren Titel aus (sonst doppelt). Nur in der Titelleisten-Variante (window-controls-overlay),
    in der unsere Kopfzeile die Titelleiste ersetzt, zeigen wir Symbol und Titel selbst. Reihenfolge ist wichtig. */
@@ -23,7 +23,7 @@
 /* Als installierte Desktop-App: die Kopfzeile sitzt in der Titelleiste, hält Abstand zu den Fensterknöpfen
    (die der Browser meldet), und ihr freier Platz verschiebt das Fenster. */
 @media (display-mode: window-controls-overlay){
- header .wrap{max-width:none}
+ header .wrap{max-width:none;padding:0}
  header .row{min-height:env(titlebar-area-height,0px)}
  header select,header button{padding:4px 10px}
  header{padding-top:2px;padding-bottom:2px;min-height:env(titlebar-area-height,0px);padding-left:calc(env(titlebar-area-x,0px) + 16px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag;app-region:drag}
@@ -31,7 +31,8 @@
 }
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
-main{max-width:980px;margin:14px auto;padding:0 16px 40px}.toolbar,.panel{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin-bottom:14px}
+main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
+.greyband{background:#f4f6f8;border-top:1px solid #e0e5e9}.greyband .wrap{padding:22px 16px 26px}.greyband button.soft,.greyband .btn{background:#fff}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;background:#fff;color:#18212b}
 button{cursor:pointer;font-weight:600}button.primary{background:#1d6b52;color:#fff;border-color:#1d6b52}button.soft,.btn{background:#f2f5f7}.btn{display:inline-block;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;font-weight:600}button.danger{color:#a52d2d}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -74,14 +75,14 @@ button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
 .linkbtn{border:0;background:none;padding:0;color:#1d6b52;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}
 .sumrow{display:flex;gap:8px}.sum{flex:1;text-align:center;background:#f4f6f8;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;font-size:18px}.sum small{font-size:11px;color:#66717d;line-height:1.2}
 .detail-list{max-height:42vh;overflow:auto}
-.datatools{margin:30px 2px 6px;padding-top:18px;border-top:2px dashed #b9c2ca}.datatools h2{color:#4d5964}
+.datatools h2{color:#4d5964}
 .ic{width:1em;height:1em;display:inline-block;vertical-align:-.15em}.mk{font-style:normal}
 .last{font-size:19px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#4d5964}.legend span{white-space:nowrap}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.notice{background:#eef6f2;border:1px solid #cfe4d9;padding:10px 12px;border-radius:9px;font-size:13px;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f2}th{color:#66717d;font-weight:600}
 .empty{padding:18px;text-align:center;color:#75808a;font-size:14px}.hidden{display:none!important}
-footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 2px}
-@media(max-width:520px){header{padding:10px 12px}#today{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student{min-height:86px;padding:11px 11px 30px}.controls>*{flex:1}.controls button{flex:initial}}
+footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
+@media(max-width:520px){#today{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student{min-height:86px;padding:11px 11px 30px}.controls>*{flex:1}.controls button{flex:initial}}
 </style>
 </head>
 <body>
@@ -132,6 +133,8 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 2px}
  <div class="row"><h2>Letzte erfasste Beiträge</h2></div>
  <div id="recent"></div>
 </section>
+</main>
+<div class="greyband"><div class="wrap">
 <div class="datatools">
  <h2>Daten sichern und exportieren</h2>
  <div class="controls">
@@ -142,7 +145,7 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 2px}
  <p class="muted">Die Daten werden lokal in diesem Browser gespeichert. Exportiere regelmäßig eine Sicherungsdatei, besonders vor Geräte- oder Browserwechseln.</p>
 </div>
 <footer>Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Schülerdaten die Datenschutzvorgaben deiner Schule. Der CSV-Import benötigt die Spalten „Vorname“ und „Nachname“ (oder „Langname“); es werden keine externen Bibliotheken geladen.</footer>
-</main>
+</div></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <script>
 const KEY='muendlicheMitarbeitPrototype_v1';
