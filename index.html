@@ -31,7 +31,8 @@
 }
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
-main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
+main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}#editBar{margin:0 0 18px}
+.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
 .greyband{background:#f4f6f8;border-top:1px solid #e0e5e9}.greyband .wrap{padding:22px 16px 26px}.greyband button.soft,.greyband .btn{background:#fff}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;background:#fff;color:#18212b}
 button{cursor:pointer;font-weight:600}button.primary{background:#1d6b52;color:#fff;border-color:#1d6b52}button.soft,.btn{background:#f2f5f7}.btn{display:inline-block;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;font-weight:600}button.danger{color:#a52d2d}
@@ -98,24 +99,24 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
    <button id="editMode" class="soft">✎ Editieren</button>
   </div>
  </div>
+</div></header>
+<main>
+<div id="warn" class="notice hidden" role="alert" style="background:#fdecec;border-color:#f1b9b9;color:#7a1f1f;margin:0 0 14px"></div>
  <div id="editBar" class="notice hidden">
-  <div id="editHintWrap" class="muted" style="margin-bottom:9px"><b>Editiermodus:</b> Schüler/in antippen zum Bearbeiten oder Löschen. Beiträge werden gerade nicht erfasst.</div>
+  <div id="editHintWrap" class="muted" style="margin-bottom:9px"><b>Editiermodus:</b> Person antippen zum Bearbeiten oder Löschen. Beiträge werden gerade nicht erfasst.</div>
   <div class="controls">
-   <button id="addStudent" class="soft">+ Schüler/in</button>
+   <button id="addStudent" class="soft">+ Person</button>
    <label class="btn" style="cursor:pointer">CSV importieren <input id="importFile" type="file" accept=".csv,text/csv" style="display:none"></label>
    <button id="renameClass" class="soft">Klasse umbenennen</button>
    <button id="deleteClass" class="soft danger">Klasse löschen</button>
   </div>
  </div>
-</div></header>
-<main>
-<div id="warn" class="notice hidden" role="alert" style="background:#fdecec;border-color:#f1b9b9;color:#7a1f1f;margin:0 0 14px"></div>
 <section class="panel">
- <div class="row" style="margin-bottom:13px"><div class="controls"><h2 style="margin:0">Schüler</h2><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div><span class="muted" id="classCount"></span></div>
+ <div class="row" style="margin-bottom:13px"><div class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div><span class="muted" id="classCount"></span></div>
  <div class="legend"><span><i class="mk" data-r="correct"></i> Klick: richtig</span><span><i class="mk" data-r="excellent"></i> Doppelklick: hervorragend</span><span><i class="mk" data-r="partial"></i> Lang drücken: teilweise richtig</span><span><i class="mk" data-r="wrong"></i> Länger drücken: falsch</span></div>
  <div class="grid" id="students" style="margin-top:14px"></div>
  <div id="planWrap" class="hidden">
-  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Editiermodus:</b> Schüler/innen auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
+  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Editiermodus:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
   <div id="planBar" class="notice hidden"><div class="controls">
    <span>Spalten <button type="button" class="soft dim" data-dim="cols" data-d="-1">−</button> <b id="colsVal"></b> <button type="button" class="soft dim" data-dim="cols" data-d="1">+</button></span>
    <span>Reihen <button type="button" class="soft dim" data-dim="rows" data-d="-1">−</button> <b id="rowsVal"></b> <button type="button" class="soft dim" data-dim="rows" data-d="1">+</button></span>
@@ -127,7 +128,7 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
   <div class="planScroll plan"><div id="plan" class="plangrid"></div></div>
   <div id="poolWrap" class="hidden"><h2 style="margin:18px 0 10px" class="muted">Nicht platziert<span id="poolHint"></span></h2><div id="pool" class="pool plan"></div></div>
  </div>
- <div id="noStudents" class="empty hidden">Noch keine Schüler vorhanden. Importiere eine CSV-Liste oder füge Namen einzeln hinzu.</div>
+ <div id="noStudents" class="empty hidden">Noch niemand angelegt. Importiere eine CSV-Liste oder füge Namen einzeln hinzu.</div>
 </section>
 <section class="panel">
  <div class="row"><h2>Letzte erfasste Beiträge</h2></div>
@@ -144,7 +145,7 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
  </div>
  <p class="muted">Die Daten werden lokal in diesem Browser gespeichert. Exportiere regelmäßig eine Sicherungsdatei, besonders vor Geräte- oder Browserwechseln.</p>
 </div>
-<footer>Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Schülerdaten die Datenschutzvorgaben deiner Schule. Der CSV-Import benötigt die Spalten „Vorname“ und „Nachname“ (oder „Langname“); es werden keine externen Bibliotheken geladen.</footer>
+<footer>Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Daten von Lernenden die Datenschutzvorgaben deiner Schule. Der CSV-Import benötigt die Spalten „Vorname“ und „Nachname“ (oder „Langname“); es werden keine externen Bibliotheken geladen.</footer>
 </div></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <script>
@@ -215,7 +216,7 @@ function render(){
  document.body.classList.toggle('editing',editing);$('editBar').classList.toggle('hidden',!editing);
  $('editMode').classList.toggle('primary',editing);$('editMode').classList.toggle('soft',!editing);$('editMode').textContent=editing?'✓ Fertig':'✎ Editieren';
  const sel=$('classSelect');sel.innerHTML=data.classes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel.value=data.active;
- const c=current();$('classCount').textContent=`${c.students.length} Schüler/innen · ${c.entries.length} erfasste Beiträge`;
+ const c=current();$('classCount').textContent=`${c.students.length} Lernende · ${c.entries.length} ${c.entries.length===1?'erfasster Beitrag':'erfasste Beiträge'}`;
  if(selected&&!c.students.some(s=>s.id===selected))selected=null;
  const plan=data.view==='plan';
  $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
@@ -224,7 +225,7 @@ function render(){
  $('noStudents').classList.toggle('hidden',c.students.length>0);
  if(plan)renderPlan(c);
  else{const host=$('students');host.innerHTML='';c.students.forEach(s=>host.appendChild(buildCard(s,c)))}
- const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Schüler/in</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
+ const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Name</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${marks[e.rating]} ${labels[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
 }
 let selected=null;
 function buildCard(s,c){
@@ -408,7 +409,7 @@ function studentDialog(s){
  const c=current(),p=s?studentParts(s):{last:'',first:''};
  const n=s?c.entries.filter(e=>e.studentId===s.id).length:0;
  openDialog({
-  title:s?'Schüler/in bearbeiten':'Schüler/in hinzufügen',
+  title:s?'Person bearbeiten':'Person hinzufügen',
   fields:[{label:'Vorname',value:p.first},{label:'Nachname',value:p.last}],
   onSave:([first,last])=>{
    if(!last&&!first)return false;
@@ -443,7 +444,7 @@ function deleteClassDialog(){
  const c=current();
  if(data.classes.length===1){alert('Die letzte Klasse kann nicht gelöscht werden.');return}
  openDialog({title:`Klasse „${c.name}“ löschen`,fields:[],saveLabel:'Abbrechen',onSave:()=>{},onDelete:()=>{data.classes=data.classes.filter(x=>x.id!==c.id);data.active=data.classes[0].id;save()},deleteLabel:'Klasse löschen',
-  deleteWarn:`${c.students.length} Schüler/innen und ${c.entries.length} Beiträge werden gelöscht. Das kann nicht rückgängig gemacht werden.`});
+  deleteWarn:`${c.students.length} Lernende und ${c.entries.length} Beiträge werden gelöscht. Das kann nicht rückgängig gemacht werden.`});
 }
 $('addClass').onclick=()=>openDialog({title:'Neue Klasse',fields:[{label:'Name der Klasse'}],saveLabel:'Anlegen',onSave:([name])=>{if(!name)return false;const c={id:'c-'+Date.now(),name,students:[],entries:[]};data.classes.push(c);data.active=c.id;save()}});
 $('addStudent').onclick=()=>studentDialog(null);
@@ -478,13 +479,13 @@ $('importFile').onchange=async e=>{
   if(lastIdx<0 || firstIdx<0)throw Error('Es müssen Spalten mit den Überschriften „Vorname“ und „Nachname“ (oder „Langname“) vorhanden sein.');
   const names=rows.slice(1).map(r=>({lastName:String(r[lastIdx]??'').trim(),firstName:String(r[firstIdx]??'').trim()}))
    .filter(x=>x.lastName||x.firstName);
-  if(!names.length)throw Error('Unter den Überschriften wurden keine Schülernamen gefunden.');
+  if(!names.length)throw Error('Unter den Überschriften wurden keine Namen gefunden.');
   const c=current();let added=0,updated=0;
   names.forEach(person=>{
    const exists=c.students.find(s=>{const p=studentParts(s);return p.last.toLowerCase()===person.lastName.toLowerCase()&&p.first.toLowerCase()===person.firstName.toLowerCase()});
    if(!exists){c.students.push({id:'s-'+Date.now()+Math.random(),...person});added++}
   });
-  save();alert(`${added} Schüler/innen importiert. Bereits vorhandene Namen wurden übersprungen.`);
+  save();alert(`${added} Lernende importiert. Bereits vorhandene Namen wurden übersprungen.`);
  }catch(err){alert('Import fehlgeschlagen: '+err.message)}e.target.value='';
 };
 async function readCsvText(f){
