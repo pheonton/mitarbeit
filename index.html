@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
@@ -31,9 +31,7 @@
 }
 .wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:#66717d;font-size:13px}
-main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}#editBar{margin:0 0 18px}
-.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
-.greyband{background:#f4f6f8;border-top:1px solid #e0e5e9}.greyband .wrap{padding:22px 16px 26px}.greyband button.soft,.greyband .btn{background:#fff}
+main{width:100%;max-width:980px;margin:14px auto 0;padding:0 16px 24px;flex:1 0 auto}.panel{margin:0 0 22px}.panel+.panel{border-top:1px solid #e6eaee;padding-top:18px}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;background:#fff;color:#18212b}
 button{cursor:pointer;font-weight:600}button.primary{background:#1d6b52;color:#fff;border-color:#1d6b52}button.soft,.btn{background:#f2f5f7}.btn{display:inline-block;border:1px solid #cbd3da;border-radius:9px;padding:9px 11px;font-weight:600}button.danger{color:#a52d2d}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -52,7 +50,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes starOut{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-190%) scale(1.5) rotate(25deg)}}
 .editing .student{border:2px dashed #7a8a99;cursor:pointer}
 .editing .legend{display:none}
-.editing #students .student::after{content:'✎';position:absolute;top:6px;right:9px;font-size:14px;color:#66717d}
 dialog{border:1px solid #cbd3da;border-radius:14px;padding:20px;width:min(380px,92vw);color:#18212b}
 dialog::backdrop{background:rgba(20,30,40,.4)}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.field input{width:100%}
@@ -77,13 +74,42 @@ button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
 .linkbtn{border:0;background:none;padding:0;color:#1d6b52;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}
 .sumrow{display:flex;gap:8px}.sum{flex:1;text-align:center;background:#f4f6f8;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;font-size:18px}.sum small{font-size:11px;color:#66717d;line-height:1.2}
 .detail-list{max-height:42vh;overflow:auto}
-.datatools h2{color:#4d5964}
 .ic{width:1em;height:1em;display:inline-block;vertical-align:-.15em}.mk{font-style:normal}
 .last{font-size:19px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#4d5964}.legend span{white-space:nowrap}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.notice{background:#eef6f2;border:1px solid #cfe4d9;padding:10px 12px;border-radius:9px;font-size:13px;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f2}th{color:#66717d;font-weight:600}
 .empty{padding:18px;text-align:center;color:#75808a;font-size:14px}.hidden{display:none!important}
 footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
+/* Klassenauswahl und Verwaltung (Ablauf wie in „Kreide“) */
+.icon{display:inline-flex;vertical-align:middle}.icon svg{width:16px;height:16px}
+button .icon{margin-right:5px}button .icon:only-child{margin-right:0}.classbtn{display:inline-flex;align-items:center;gap:6px;max-width:240px}.classbtn .icon{margin:0}.classbtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popover{margin:0;padding:6px;border:1px solid #cbd3da;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);min-width:240px;max-width:min(360px,92vw);background:#fff;color:#18212b;inset:auto}
+.popover-title{margin:4px 8px 6px;font-size:12px;color:#66717d}
+.menu-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;font-weight:500}
+.menu-item:hover{background:#f2f5f7}.menu-item.active{font-weight:700}.menu-check{width:16px;display:inline-flex;flex:none}
+.menu-item .cname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-item .count{color:#66717d;font-size:12px}.menu-sep{height:1px;background:#e6eaee;margin:6px 4px}
+@supports not selector(:popover-open){#classMenu{display:none}}
+dialog.manager{width:min(640px,94vw);max-height:88vh;padding:0;flex-direction:column}dialog.manager[open]{display:flex}
+.manager-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e6eaee}
+.manager-header h2{margin:0}.manager-subtitle{color:#66717d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.privacy-note{margin-left:auto;font-size:12px;color:#66717d;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.privacy-note .icon{margin:0}
+.manager-detail{padding:16px 18px;overflow:auto;flex:1}
+.manager-footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #e6eaee;background:#f4f6f8}.manager-footer .soft{background:#fff}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border:1px solid transparent;background:none}.icon-btn:hover{background:#f2f5f7}.icon-btn.small{padding:4px 7px}
+button.small{padding:5px 9px;font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.inline-form{display:flex;gap:8px;margin-bottom:12px}.inline-form input{flex:1;min-width:0}
+.class-rows,.student-list{list-style:none;margin:0;padding:0}
+.class-row,.student-list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #edf0f2}
+.class-row-name,.student-name{flex:1;min-width:0}.class-row-name{font-weight:600}.class-row.active .class-row-name{border-color:#1d6b52}
+.badge{font-size:12px;font-weight:700;color:#1d6b52;white-space:nowrap}.nowrap{white-space:nowrap}
+.list-meta{font-size:13px;color:#66717d;margin:4px 0 6px}.warn{color:#9a6200}.error{color:#a52d2d;margin:0 0 12px}.info-msg{color:#1d6b52;margin:0 0 12px;font-size:14px}
+.paste-box{margin-bottom:12px}.paste-box textarea{width:100%;font:inherit;border:1px solid #cbd3da;border-radius:9px;padding:9px}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.import-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.import-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#66717d}.import-grid .wide{grid-column:1/-1}
+.import-grid label.check{flex-direction:row;align-items:center;gap:8px;color:#18212b}.import-grid select,.import-grid input[type=text],.import-grid input:not([type]){width:100%}
+.import-preview{margin:0 0 4px;padding-left:22px;font-size:14px;column-count:2}.import-preview .more{color:#66717d;list-style:none}
+.empty-state{text-align:center;padding:36px 12px}.empty-state h3,.empty-state h2{margin:0 0 8px}.empty-state p{color:#66717d;margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:520px){.import-grid{grid-template-columns:1fr}.import-preview{column-count:1}.privacy-note{display:none}}
 @media(max-width:520px){#today{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student{min-height:86px;padding:11px 11px 30px}.controls>*{flex:1}.controls button{flex:initial}}
 </style>
 </head>
@@ -92,65 +118,54 @@ footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
  <div class="row">
   <div class="headleft">
    <div class="brand"><img class="brand-icon" src="icon-192.png" alt="" width="32" height="32"><h1>Mitarbeit</h1></div>
-   <select id="classSelect" aria-label="Klasse"></select>
+   <button id="firstClassBtn" type="button" class="soft hidden">+ Erste Klasse anlegen</button>
+   <button id="classBtn" type="button" class="soft classbtn hidden" popovertarget="classMenu" aria-label="Angezeigte Klasse"></button>
    <span class="muted" id="today"></span>
   </div>
   <div class="controls">
-   <button id="editMode" class="soft">✎ Editieren</button>
+   <button id="manageBtn" type="button" class="soft hidden">Lernende</button>
   </div>
  </div>
 </div></header>
+<div id="classMenu" class="popover" popover></div>
 <main>
 <div id="warn" class="notice hidden" role="alert" style="background:#fdecec;border-color:#f1b9b9;color:#7a1f1f;margin:0 0 14px"></div>
- <div id="editBar" class="notice hidden">
-  <div id="editHintWrap" class="muted" style="margin-bottom:9px"><b>Editiermodus:</b> Person antippen zum Bearbeiten oder Löschen. Beiträge werden gerade nicht erfasst.</div>
-  <div class="controls">
-   <button id="addStudent" class="soft">+ Person</button>
-   <label class="btn" style="cursor:pointer">CSV importieren <input id="importFile" type="file" accept=".csv,text/csv" style="display:none"></label>
-   <button id="addClass" class="soft">+ Klasse</button>
-   <button id="renameClass" class="soft">Klasse umbenennen</button>
-   <button id="deleteClass" class="soft danger">Klasse löschen</button>
-   <button id="renameAspects" class="soft">Aspekte umbenennen</button>
-  </div>
- </div>
+<div id="emptyState" class="empty-state hidden">
+ <h2>Noch keine Klasse</h2>
+ <p>Importiere eine Klassenliste aus Excel oder CSV, oder lege eine Klasse an und tippe die Namen ein.</p>
+ <div class="empty-actions"><button id="emptyImport" type="button" class="primary">Liste importieren</button><button id="emptyCreate" type="button" class="soft">Klasse manuell anlegen</button></div>
+</div>
+<div id="mainPanels">
 <section class="panel">
- <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span></div>
+ <div class="row" style="margin-bottom:10px"><span class="seg" id="aspectSeg"></span><span class="controls"><span class="seg"><button id="viewList" type="button" class="primary">Liste</button><button id="viewPlan" type="button" class="soft">Sitzplan</button></span><button id="planEditBtn" type="button" class="soft hidden">✎ Plätze ändern</button></span></div>
  <div class="muted" id="classCount" style="margin-bottom:10px"></div>
  <div class="legend"><span>Klick <i class="mk" data-r="correct"></i></span><span>Doppelklick <i class="mk" data-r="excellent"></i></span><span>Lang drücken <i class="mk" data-r="partial"></i></span><span>Länger drücken <i class="mk" data-r="wrong"></i></span></div>
  <div class="grid" id="students" style="margin-top:14px"></div>
  <div id="planWrap" class="hidden">
-  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Editiermodus:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
+  <div id="planHint" class="muted hidden" style="margin-top:12px"><b>Plätze ändern:</b> Lernende auf einen freien Platz ziehen oder auf eine andere Person, um zu tauschen. Alternativ antippen und dann das Ziel antippen. Beiträge werden gerade nicht erfasst.</div>
   <div id="planBar" class="notice hidden"><div class="controls">
    <span>Spalten <button type="button" class="soft dim" data-dim="cols" data-d="-1">−</button> <b id="colsVal"></b> <button type="button" class="soft dim" data-dim="cols" data-d="1">+</button></span>
    <span>Reihen <button type="button" class="soft dim" data-dim="rows" data-d="-1">−</button> <b id="rowsVal"></b> <button type="button" class="soft dim" data-dim="rows" data-d="1">+</button></span>
    <button id="planFill" type="button" class="soft">Alphabetisch füllen</button>
    <button id="planClear" type="button" class="soft danger">Plan leeren</button>
   </div></div>
-  <div id="selBar" class="notice hidden"><div class="controls"><b id="selName"></b><button id="selEdit" type="button" class="soft">Bearbeiten</button><button id="selUnplace" type="button" class="soft">Vom Plan nehmen</button><button id="selCancel" type="button" class="soft">Abbrechen</button></div></div>
+  <div id="selBar" class="notice hidden"><div class="controls"><b id="selName"></b><button id="selUnplace" type="button" class="soft">Vom Plan nehmen</button><button id="selCancel" type="button" class="soft">Abbrechen</button></div></div>
   <div class="board">TAFEL / LEHRERPULT</div>
   <div class="planScroll plan"><div id="plan" class="plangrid"></div></div>
   <div id="poolWrap" class="hidden"><h2 style="margin:18px 0 10px" class="muted">Nicht platziert<span id="poolHint"></span></h2><div id="pool" class="pool plan"></div></div>
  </div>
- <div id="noStudents" class="empty hidden">Noch niemand angelegt. Importiere eine CSV-Liste oder füge Namen einzeln hinzu.</div>
+ <div id="noStudents" class="empty hidden">Noch niemand angelegt. <button id="noStudentsAdd" type="button" class="soft">Lernende hinzufügen</button></div>
 </section>
 <section class="panel">
  <div class="row"><h2>Letzte erfasste Beiträge</h2></div>
  <div id="recent"></div>
 </section>
-</main>
-<div class="greyband"><div class="wrap">
-<div class="datatools">
- <h2>Daten sichern und exportieren</h2>
- <div class="controls">
-  <button id="backup" class="primary">Sicherung herunterladen (JSON)</button>
-  <label class="btn" style="cursor:pointer">Sicherung wiederherstellen <input id="restore" type="file" accept=".json,application/json" style="display:none"></label>
-  <button id="export" class="soft">Beiträge als CSV exportieren</button>
- </div>
- <p class="muted">Die Daten werden lokal in diesem Browser gespeichert. Exportiere regelmäßig eine Sicherungsdatei, besonders vor Geräte- oder Browserwechseln.</p>
 </div>
-<footer>Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Daten von Lernenden die Datenschutzvorgaben deiner Schule. Der CSV-Import benötigt die Spalten „Vorname“ und „Nachname“ (oder „Langname“); es werden keine externen Bibliotheken geladen.</footer>
-</div></div>
+</main>
+<footer><div class="wrap" style="padding:0 16px 24px">Hinweis: Die Bewertung dokumentiert einzelne Beobachtungen und erstellt nicht automatisch eine Schulnote. Bitte beachte bei Daten von Lernenden die Datenschutzvorgaben deiner Schule. Die Daten liegen nur in diesem Browser; unter „Klassen verwalten“ kannst du eine Sicherung herunterladen und wiederherstellen.</div></footer>
+<dialog id="manager" class="manager"></dialog>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<script src="importer.js"></script>
 <script>
 const KEY='muendlicheMitarbeitPrototype_v1';
 let data;
@@ -171,7 +186,7 @@ const FADE=900, FADE_DELAY=150; // Ausblenden der Kartenfarbe nach dem Speichern
 const DOUBLE=300; // Zeitfenster (ms) für den zweiten Klick eines Doppelklicks; danach zählt es als Einzelklick
 const legacy={bad:'wrong',ok:'partial',expected:'correct',great:'excellent'};
 function newId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
-function defaultData(){return {classes:[{id:'klasse-1',name:'Klasse 1',students:[],entries:[]}],active:'klasse-1',aspects:DEFAULT_ASPECTS.map(a=>({...a})),view:'list'}}
+function defaultData(){return {classes:[],active:null,aspects:DEFAULT_ASPECTS.map(a=>({...a})),view:'list'}}
 // Prüft/repariert Daten (Laden, Sicherung wiederherstellen, anderer Tab). Wirft bei unbrauchbaren Daten.
 function migrate(d){
  if(!d||typeof d!=='object'||!Array.isArray(d.classes))throw Error('invalid');
@@ -190,8 +205,7 @@ function migrate(d){
   if(c.seating&&(!okDim(c.seating.cols)||!okDim(c.seating.rows)||!c.seating.pos||typeof c.seating.pos!=='object'))delete c.seating;
   return c;
  });
- if(!d.classes.length)throw Error('invalid');
- if(!d.classes.some(c=>c.id===d.active))d.active=d.classes[0].id;
+ if(!d.classes.some(c=>c.id===d.active))d.active=d.classes.length?d.classes[0].id:null;
  if(d.view!=='plan')d.view='list';
  const old=Array.isArray(d.aspects)?d.aspects:[];
  d.aspects=DEFAULT_ASPECTS.map(a=>{const f=old.find(x=>x&&x.id===a.id);const n=f&&typeof f.name==='string'?f.name.trim().slice(0,24):'';return {id:a.id,name:n||a.name}});
@@ -213,11 +227,12 @@ function today(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getF
 function showWarn(msg,kind){const w=$('warn');w.textContent=msg;w.dataset.kind=kind||'';w.classList.toggle('hidden',!msg)}
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(data));if($('warn').dataset.kind==='save')showWarn('')}
- catch(e){showWarn('⚠ Speichern im Browser ist fehlgeschlagen (Speicher voll oder blockiert). Bitte jetzt unten eine Sicherung herunterladen, sonst gehen Änderungen beim Schließen verloren.','save')}
+ catch(e){showWarn('⚠ Speichern im Browser ist fehlgeschlagen (Speicher voll oder blockiert). Bitte jetzt unter „Klassen verwalten“ eine Sicherung herunterladen, sonst gehen Änderungen beim Schließen verloren.','save')}
  render();
+ if(typeof manager!=='undefined'&&manager.open)renderManager();
 }
 function aspectName(id){const a=data.aspects.find(x=>x.id===id);return a?a.name:id}
-function current(){return data.classes.find(c=>c.id===data.active)||data.classes[0]}
+function current(){return data.classes.find(c=>c.id===data.active)||data.classes[0]||null}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function studentParts(s){
  if(s.lastName!==undefined || s.firstName!==undefined) return {last:s.lastName||'',first:s.firstName||''};
@@ -226,16 +241,19 @@ function studentParts(s){
 function studentDisplay(s){const p=studentParts(s);return [p.first,p.last].filter(Boolean).join(' ')}
 
 function render(){
- document.body.classList.toggle('editing',editing);$('editBar').classList.toggle('hidden',!editing);
- $('editMode').classList.toggle('primary',editing);$('editMode').classList.toggle('soft',!editing);$('editMode').textContent=editing?'✓ Fertig':'✎ Editieren';
- const sel=$('classSelect');sel.innerHTML=data.classes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel.value=data.active;
- const c=current();const nA=c.entries.filter(e=>e.aspect===aspect).length;
+ const c=current();
+ renderClassPicker();
+ $('emptyState').classList.toggle('hidden',!!c);$('mainPanels').classList.toggle('hidden',!c);
+ if(!c){document.body.classList.remove('editing');return}
+ const plan=data.view==='plan',pe=plan&&planEditing;
+ document.body.classList.toggle('editing',pe);
+const nA=c.entries.filter(e=>e.aspect===aspect).length;
  $('classCount').textContent=`${c.students.length} Lernende · ${nA} ${nA===1?'erfasster Beitrag':'erfasste Beiträge'}`;
  $('aspectSeg').innerHTML=data.aspects.map(a=>`<button type="button" data-aspect="${a.id}"${a.id===aspect?` class="on" style="background:${ASPECT_COLORS[a.id]};border-color:${ASPECT_COLORS[a.id]};color:#fff"`:' class="soft"'}>${esc(a.name)}</button>`).join('');
  if(selected&&!c.students.some(s=>s.id===selected))selected=null;
- const plan=data.view==='plan';
  $('viewList').className=plan?'soft':'primary';$('viewPlan').className=plan?'primary':'soft';
- $('editHintWrap').classList.toggle('hidden',plan);$('planHint').classList.toggle('hidden',!(plan&&editing));
+ const eb=$('planEditBtn');eb.classList.toggle('hidden',!plan);eb.classList.toggle('primary',pe);eb.classList.toggle('soft',!pe);eb.textContent=pe?'✓ Fertig':'✎ Plätze ändern';
+ $('planHint').classList.toggle('hidden',!pe);
  $('students').classList.toggle('hidden',plan);$('planWrap').classList.toggle('hidden',!plan);
  $('noStudents').classList.toggle('hidden',c.students.length>0);
  if(plan)renderPlan(c);
@@ -243,6 +261,7 @@ function render(){
  const recent=c.entries.slice(0,10);$('recent').innerHTML=recent.length?`<table><thead><tr><th>Datum</th><th>Name</th><th>Aspekt</th><th>Bewertung</th><th></th></tr></thead><tbody>${recent.map(e=>{let s=c.students.find(x=>x.id===e.studentId);return `<tr><td>${esc(e.date)}</td><td>${s?`<button type="button" class="linkbtn stu-link" data-id="${esc(s.id)}">${esc(studentDisplay(s))}</button>`:'(entfernt)'}</td><td>${esc(aspectName(e.aspect))}</td><td>${marks[e.rating]}</td><td style="text-align:right;width:1%"><button type="button" class="soft del-entry" data-id="${esc(e.id)}" title="Eintrag löschen" aria-label="Eintrag löschen" style="padding:2px 8px;line-height:1.2">✕</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Beiträge erfasst.</div>';
 }
 let selected=null;
+let planEditing=false; // Sitzplan: Plätze ändern (Ziehen/Tauschen) statt Bewerten
 function buildCard(s,c){
  const es=c.entries.filter(e=>e.studentId===s.id&&e.aspect===aspect),td=today(),nToday=es.filter(e=>e.date===td).length;
  const b=document.createElement('button');b.className='student';b.type='button';
@@ -250,14 +269,13 @@ function buildCard(s,c){
  b.innerHTML=`<span class="firstname">${esc(parts.first)}</span><span class="surname">${esc(parts.last)}</span><span class="counts" title="${nToday} heute, ${es.length} gesamt"><span class="today${nToday?' has':''}">${nToday}</span><span class="total">(${es.length})</span></span>`;
  b.dataset.id=s.id;
  if(fade&&fade.id===s.id)b.classList.add('flash-'+fade.rating);
- if(!editing){
+ if(!(planEditing&&data.view==='plan')){
   const i=document.createElement('span');i.className='info';i.setAttribute('role','button');i.title='Beiträge anzeigen';i.setAttribute('aria-label','Beiträge anzeigen');i.textContent='i';
   ['pointerdown','pointerup','pointercancel'].forEach(ev=>i.addEventListener(ev,e=>e.stopPropagation()));
   i.addEventListener('click',e=>{e.stopPropagation();studentDetail(s.id)});
   b.appendChild(i);
  }
- if(editing&&data.view==='plan'){b.onclick=()=>pickStudent(s.id);if(selected===s.id)b.classList.add('sel');attachDrag(b,s.id)}
- else if(editing)b.onclick=()=>studentDialog(s);
+ if(planEditing&&data.view==='plan'){b.onclick=()=>pickStudent(s.id);if(selected===s.id)b.classList.add('sel');attachDrag(b,s.id)}
  else attachPress(b,s.id);
  return b;
 }
@@ -323,19 +341,19 @@ function renderPlan(c){
  c.students.forEach(s=>{const p=sg.pos[s.id];if(p&&p[0]<sg.rows&&p[1]<sg.cols)occ[p[0]+','+p[1]]=s});
  const placed=new Set(Object.values(occ).map(s=>s.id));
  $('colsVal').textContent=sg.cols;$('rowsVal').textContent=sg.rows;
- $('planBar').classList.toggle('hidden',!editing);
+ $('planBar').classList.toggle('hidden',!planEditing);
  const sel=selected&&c.students.find(s=>s.id===selected);
- $('selBar').classList.toggle('hidden',!(editing&&sel));
+ $('selBar').classList.toggle('hidden',!(planEditing&&sel));
  if(sel){$('selName').textContent=studentDisplay(sel);$('selUnplace').classList.toggle('hidden',!placed.has(sel.id))}
  const plan=$('plan');plan.style.gridTemplateColumns=`repeat(${sg.cols},minmax(104px,1fr))`;plan.innerHTML='';
  for(let r=0;r<sg.rows;r++)for(let col=0;col<sg.cols;col++){
   const s=occ[r+','+col];
   if(s)plan.appendChild(buildCard(s,c));
-  else{const d=document.createElement('div');d.className='slot';d.dataset.r=r;d.dataset.c=col;if(editing)d.onclick=()=>placeAt(r,col);plan.appendChild(d)}
+  else{const d=document.createElement('div');d.className='slot';d.dataset.r=r;d.dataset.c=col;if(planEditing)d.onclick=()=>placeAt(r,col);plan.appendChild(d)}
  }
  const rest=c.students.filter(s=>!placed.has(s.id));
- $('poolWrap').classList.toggle('hidden',!rest.length&&!editing);
- $('poolHint').textContent=editing?' (hierher ziehen, um vom Plan zu nehmen)':'';
+ $('poolWrap').classList.toggle('hidden',!rest.length&&!planEditing);
+ $('poolHint').textContent=planEditing?' (hierher ziehen, um vom Plan zu nehmen)':'';
  const pool=$('pool');pool.innerHTML='';rest.forEach(s=>pool.appendChild(buildCard(s,c)));
 }
 document.querySelectorAll('.dim').forEach(b=>b.onclick=()=>{
@@ -350,11 +368,10 @@ $('planFill').onclick=()=>{
  selected=null;save();
 };
 $('planClear').onclick=()=>{ensureSeating(current()).pos={};selected=null;save()};
-$('selEdit').onclick=()=>{const s=current().students.find(x=>x.id===selected);if(s)studentDialog(s)};
 $('selUnplace').onclick=()=>{delete ensureSeating(current()).pos[selected];selected=null;save()};
 $('selCancel').onclick=()=>{selected=null;render()};
-$('viewList').onclick=()=>{data.view='list';selected=null;save()};
-$('viewPlan').onclick=()=>{data.view='plan';selected=null;save()};
+$('viewList').onclick=()=>{data.view='list';planEditing=false;selected=null;save()};
+$('viewPlan').onclick=()=>{data.view='plan';planEditing=false;selected=null;save()};
 // Nach dem Speichern wird die Karte neu aufgebaut. Die neue Karte startet in der Farbe der Bewertung (ohne Übergang,
 // damit es nahtlos an die Farbe der alten Karte anschließt) und blendet die Farbe dann langsam aus.
 let fade=null;
@@ -404,38 +421,8 @@ function attachPress(el,id){
  el.addEventListener('pointercancel',cancel);
  el.addEventListener('pointerleave',()=>{if(down)cancel()});
 }
-$('classSelect').addEventListener('change',e=>{data.active=e.target.value;selected=null;save()});
-// ---------- Dialog & Editieren ----------
-let editing=false;
+// ---------- Schülerdetail ----------
 const dlg=$('dlg');
-function openDialog({title,fields,saveLabel='Speichern',onSave,onDelete,deleteLabel='Löschen',deleteWarn}){
- const form=$('dlgForm');
- form.innerHTML=`<h2>${esc(title)}</h2>`+fields.map((f,i)=>`<label class="field"><span class="muted">${esc(f.label)}</span><input name="f${i}" value="${esc(f.value||'')}" autocomplete="off"></label>`).join('')
-  +`<div class="dlg-actions">${onDelete?`<button type="button" class="danger" id="dlgDel">${esc(deleteLabel)}</button>`:''}<span style="flex:1"></span><button type="button" class="soft" id="dlgCancel">Abbrechen</button>${fields.length?`<button type="submit" class="primary">${esc(saveLabel)}</button>`:''}</div>${onDelete&&deleteWarn?`<div class="muted hidden" id="dlgWarn" style="margin-top:10px">${esc(deleteWarn)}</div>`:''}`;
- form.onsubmit=e=>{e.preventDefault();const v=fields.map((f,i)=>form.elements['f'+i].value.trim());if(onSave(v)!==false)dlg.close()};
- $('dlgCancel').onclick=()=>dlg.close();
- if(onDelete){let armed=false;$('dlgDel').onclick=()=>{
-  if(!armed){armed=true;$('dlgDel').textContent='Wirklich löschen?';$('dlgDel').classList.add('armed');const w=$('dlgWarn');if(w)w.classList.remove('hidden');return}
-  onDelete();dlg.close();
- }}
- dlg.showModal();const first=form.elements['f0'];if(first){first.focus();first.select()}
-}
-function studentDialog(s){
- const c=current(),p=s?studentParts(s):{last:'',first:''};
- const n=s?c.entries.filter(e=>e.studentId===s.id).length:0;
- openDialog({
-  title:s?'Person bearbeiten':'Person hinzufügen',
-  fields:[{label:'Vorname',value:p.first},{label:'Nachname',value:p.last}],
-  onSave:([first,last])=>{
-   if(!last&&!first)return false;
-   if(s){s.lastName=last;s.firstName=first;delete s.name}
-   else c.students.push({id:'s-'+Date.now()+Math.random(),lastName:last,firstName:first});
-   save();
-  },
-  onDelete:s?()=>{c.students=c.students.filter(x=>x.id!==s.id);c.entries=c.entries.filter(e=>e.studentId!==s.id);save()}:null,
-  deleteWarn:`${n} erfasste ${n===1?'Beitrag wird':'Beiträge werden'} ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden.`
- });
-}
 function fmtDate(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?`${m[3]}.${m[2]}.${m[1]}`:d}
 function studentDetail(id,asp){
  asp=asp||aspect;
@@ -455,84 +442,384 @@ function studentDetail(id,asp){
  if(!dlg.open)dlg.showModal();
  const l=form.querySelector('.detail-list');if(l)l.scrollTop=keep;
 }
-function renameAspectsDialog(){
- openDialog({title:'Aspekte umbenennen',fields:data.aspects.map(a=>({label:'Name',value:a.name})),
-  onSave:(vals)=>{vals.forEach((v,i)=>{data.aspects[i].name=(v||DEFAULT_ASPECTS[i].name).slice(0,24)});save()}});
-}
-function renameClassDialog(){
- const c=current();
- openDialog({title:'Klasse umbenennen',fields:[{label:'Name der Klasse',value:c.name}],onSave:([name])=>{if(!name)return false;c.name=name;save()}});
-}
-function deleteClassDialog(){
- const c=current();
- if(data.classes.length===1){alert('Die letzte Klasse kann nicht gelöscht werden.');return}
- openDialog({title:`Klasse „${c.name}“ löschen`,fields:[],saveLabel:'Abbrechen',onSave:()=>{},onDelete:()=>{data.classes=data.classes.filter(x=>x.id!==c.id);data.active=data.classes[0].id;save()},deleteLabel:'Klasse löschen',
-  deleteWarn:`${c.students.length} Lernende und ${c.entries.length} Beiträge werden gelöscht. Das kann nicht rückgängig gemacht werden.`});
-}
-$('addClass').onclick=()=>openDialog({title:'Neue Klasse',fields:[{label:'Name der Klasse'}],saveLabel:'Anlegen',onSave:([name])=>{if(!name)return false;const c={id:'c-'+Date.now(),name,students:[],entries:[]};data.classes.push(c);data.active=c.id;save()}});
-$('addStudent').onclick=()=>studentDialog(null);
-$('editMode').onclick=()=>{editing=!editing;selected=null;render()};
-$('renameClass').onclick=renameClassDialog;
-$('renameAspects').onclick=renameAspectsDialog;
 $('aspectSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-aspect]');if(!b)return;aspect=b.dataset.aspect;selected=null;render()});
-$('deleteClass').onclick=deleteClassDialog;
-
 $('recent').addEventListener('click',e=>{
  const l=e.target.closest('.stu-link');if(l){studentDetail(l.dataset.id);return}
  const b=e.target.closest('.del-entry');if(!b)return;
  const c=current();c.entries=c.entries.filter(x=>x.id!==b.dataset.id);save();
 });
-$('backup').onclick=()=>download(JSON.stringify(data,null,2),'mitarbeit-sicherung-'+today()+'.json','application/json');
-$('restore').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
+// ---------- Kleine Helfer für die Verwaltung (aus „Kreide“ übernommen) ----------
+function h(tag,props={},...children){
+ const n=document.createElement(tag);
+ for(const [k,v] of Object.entries(props)){
+  if(v==null||v===false)continue;
+  if(k==='class')n.className=v;
+  else if(k.startsWith('on'))n.addEventListener(k.slice(2).toLowerCase(),v);
+  else if(k in n&&typeof v!=='string')n[k]=v;
+  else n.setAttribute(k,v===true?'':v);
+ }
+ n.append(...children.flat().filter(c=>c!=null&&c!==false));
+ return n;
+}
+const ICONS={
+ chevronLeft:'<path d="m15 18-6-6 6-6"/>',chevronDown:'<path d="m6 9 6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',
+ clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+};
+function icon(name){
+ const s=document.createElement('span');s.className='icon';s.setAttribute('aria-hidden','true');
+ s.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;
+ return s;
+}
+
+// ---------- Klassenauswahl in der Kopfzeile (Popover wie in „Kreide“) ----------
+function renderClassPicker(){
+ const active=current();
+ $('firstClassBtn').classList.toggle('hidden',data.classes.length>0);
+ $('classBtn').classList.toggle('hidden',!data.classes.length);
+ $('manageBtn').classList.toggle('hidden',!active);
+ const cb=$('classBtn');
+ cb.replaceChildren(h('span',{class:'lbl'},active?active.name:'Klasse wählen'),icon('chevronDown'));
+ cb.title=active?active.name:'';
+ const menu=$('classMenu');
+ menu.replaceChildren(
+  h('p',{class:'popover-title'},'Klasse anzeigen'),
+  ...data.classes.map(c=>h('button',{type:'button',class:'menu-item'+(active&&c.id===active.id?' active':''),title:c.name,
+   onclick:()=>{if(menu.hidePopover)menu.hidePopover();data.active=c.id;planEditing=false;selected=null;save()}},
+   h('span',{class:'menu-check'},active&&c.id===active.id&&icon('check')),h('span',{class:'cname'},c.name),h('span',{class:'count'},String(c.students.length)))),
+  h('div',{class:'menu-sep'}),
+  h('button',{type:'button',class:'menu-item',onclick:()=>{if(menu.hidePopover)menu.hidePopover();openClasses()}},
+   h('span',{class:'menu-check'},icon('users')),h('span',{class:'cname'},'Klassen verwalten …'))
+ );
+}
+// Popover direkt unter dem Knopf anzeigen und im Fenster halten.
+function anchorBelow(popover,button){
+ popover.addEventListener('beforetoggle',e=>{
+  button.classList.toggle('open',e.newState==='open');
+  if(e.newState!=='open')return;
+  const r=button.getBoundingClientRect();
+  Object.assign(popover.style,{top:`${r.bottom+8}px`,left:`${r.left}px`,right:'auto'});
+ });
+ popover.addEventListener('toggle',e=>{
+  if(e.newState!=='open')return;
+  const over=popover.getBoundingClientRect().right-(innerWidth-8);
+  if(over>0)popover.style.left=`${Math.max(8,parseFloat(popover.style.left)-over)}px`;
+ });
+}
+
+// ---------- Verwaltung: Klassen, Lernende, Aspekte, Import, Sicherung (Ablauf wie in „Kreide“) ----------
+const manager=$('manager');
+let mView='classes';      // 'classes' | 'students' | 'aspects'
+let mClassId=null;        // Klasse, deren Lernende angezeigt werden
+let importing=null;       // { sheets, sheetIndex, hasHeader, col1, col2, target: 'new' | classId, newName }
+let creating=false;       // Formular „Neue Klasse“ sichtbar
+let confirmClassId=null;  // Klasse, deren Löschen-Knopf nachfragt
+let confirmStudentId=null;
+let pasting=false;
+let focusSel=null;        // Element, das nach dem nächsten Rendern den Fokus bekommt
+let mError='',mInfo='';
+const findClass=id=>data.classes.find(c=>c.id===id);
+
+function mShow(view,classId=null,opts={}){
+ mView=view;mClassId=classId;importing=null;creating=!!opts.creating;confirmClassId=null;confirmStudentId=null;pasting=false;mError='';mInfo='';
+ if(opts.creating)focusSel='.inline-form input';
+ if(!manager.open)manager.showModal();
+ renderManager();
+}
+function openClasses(opts){mShow('classes',null,opts)}
+function openStudents(id){id=id||data.active;if(!findClass(id))return openClasses();mShow('students',id)}
+manager.addEventListener('click',e=>{if(e.target===manager)manager.close()}); // Klick auf den Hintergrund
+
+// --- Aktionen ---
+const sameName=(a,b)=>a.first.toLowerCase()===b.first.toLowerCase()&&a.last.toLowerCase()===b.last.toLowerCase();
+function addStudents(classId,people){
+ const c=findClass(classId);let added=0,skipped=0;
+ people.forEach(p=>{
+  if(c.students.some(s=>sameName(studentParts(s),p))){skipped++;return}
+  c.students.push({id:'s-'+newId(),firstName:p.first,lastName:p.last});added++;
+ });
+ save();
+ return {added,skipped};
+}
+function createClass(name,people=[]){
+ const id='c-'+newId(),students=[];
+ people.forEach(p=>{if(!students.some(s=>sameName(studentParts(s),p)))students.push({id:'s-'+newId(),firstName:p.first,lastName:p.last})});
+ data.classes.push({id,name,students,entries:[]});
+ if(!findClass(data.active))data.active=id;
+ save();
+ return id;
+}
+function deleteClass(id){
+ confirmClassId=null;
+ data.classes=data.classes.filter(c=>c.id!==id);
+ if(data.active===id)data.active=data.classes[0]?data.classes[0].id:null;
+ planEditing=false;selected=null;
+ save();
+}
+// „Müller, Anna“ oder „Anna Müller“ -> Vorname/Nachname
+function splitName(v){
+ if(v.includes(',')){const [l,f]=v.split(',',2).map(x=>x.trim());return {first:f,last:l}}
+ const i=v.indexOf(' ');
+ return i<0?{first:v,last:''}:{first:v.slice(0,i),last:v.slice(i+1).trim()};
+}
+function pickFile(accept){
+ const input=h('input',{type:'file',accept});
+ return new Promise(res=>{
+  input.addEventListener('change',()=>res(input.files[0]||null));
+  input.addEventListener('cancel',()=>res(null));
+  input.click();
+ });
+}
+async function startImport(target){
+ const file=await pickFile('.xlsx,.xlsm,.xls,.csv,.tsv,.txt,.xml,.htm,.html');
+ if(!file)return;
+ mError='';
+ try{
+  if(!window.Importer)throw Error('Der Import konnte nicht geladen werden. Bitte die Seite neu laden.');
+  const sheets=(await Importer.readSpreadsheet(file)).filter(s=>s.rows.length);
+  if(!sheets.length)throw Error('Die Datei ist leer.');
+  importing={sheets,target,sheetIndex:0,
+   newName:Importer.guessClassName(sheets[0].rows)||(sheets.length>1?sheets[0].name:file.name.replace(/\.[^.]+$/,'')),
+   ...Importer.guessColumns(sheets[0].rows)};
+ }catch(err){console.error(err);mError=err.message}
+ renderManager();
+}
+function importedPeople(){
+ const {sheets,sheetIndex,hasHeader,col1,col2}=importing;
+ const cell=(r,c)=>String(r[c]??'').trim();
+ return sheets[sheetIndex].rows.slice(hasHeader?1:0)
+  .map(r=>col2>=0?{first:cell(r,col1),last:cell(r,col2)}:splitName(cell(r,col1)))
+  .filter(p=>p.first||p.last);
+}
+function finishImport(){
+ const people=importedPeople(),{target,newName}=importing;
+ importing=null;
+ if(target==='new'){
+  const id=createClass(newName.trim()||'Neue Klasse',people);
+  mShow('students',id);
+  mInfo=`${findClass(id).students.length} Lernende importiert.`;
+ }else{
+  const r=addStudents(target,people);
+  mInfo=`${r.added} Lernende importiert`+(r.skipped?`, ${r.skipped} waren schon vorhanden.`:'.');
+ }
+ renderManager();
+}
+function exportBackup(){download(JSON.stringify(data,null,2),'mitarbeit-sicherung-'+today()+'.json','application/json')}
+async function restoreBackup(){
+ const f=await pickFile('.json,application/json');
+ if(!f)return;
  let d;
  try{d=migrate(JSON.parse(await f.text()))}
- catch(err){alert('Die Datei ist keine gültige Sicherung.');e.target.value='';return}
- if(confirm('Die aktuellen Daten durch die Sicherung ersetzen?')){data=d;selected=null;if(dlg.open)dlg.close();save();alert('Sicherung wurde geladen.')}
- e.target.value='';
-};
-$('export').onclick=()=>{let rows=[['Klasse','Datum','Vorname','Nachname','Aspekt','Bewertung']];data.classes.forEach(c=>c.entries.forEach(e=>{let s=c.students.find(x=>x.id===e.studentId),p=s?studentParts(s):{last:'',first:'(entfernt)'};rows.push([c.name,e.date,p.first,p.last,aspectName(e.aspect),colorNames[e.rating]])}));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(csv,'mitarbeit-export-'+today()+'.csv','text/csv;charset=utf-8')};
-function download(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$('importFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{
-  const rows=parseCSV((await readCsvText(f)).replace(/^\ufeff/,''));
-  if(!rows.length)throw Error('Die Datei ist leer.');
-  const headers=rows[0].map(x=>String(x).trim().toLowerCase());
-  let lastIdx=headers.indexOf('nachname'); if(lastIdx<0)lastIdx=headers.indexOf('langname');
-  const firstIdx=headers.indexOf('vorname');
-  if(lastIdx<0 || firstIdx<0)throw Error('Es müssen Spalten mit den Überschriften „Vorname“ und „Nachname“ (oder „Langname“) vorhanden sein.');
-  const names=rows.slice(1).map(r=>({lastName:String(r[lastIdx]??'').trim(),firstName:String(r[firstIdx]??'').trim()}))
-   .filter(x=>x.lastName||x.firstName);
-  if(!names.length)throw Error('Unter den Überschriften wurden keine Namen gefunden.');
-  const c=current();let added=0,updated=0;
-  names.forEach(person=>{
-   const exists=c.students.find(s=>{const p=studentParts(s);return p.last.toLowerCase()===person.lastName.toLowerCase()&&p.first.toLowerCase()===person.firstName.toLowerCase()});
-   if(!exists){c.students.push({id:'s-'+Date.now()+Math.random(),...person});added++}
-  });
-  save();alert(`${added} Lernende importiert. Bereits vorhandene Namen wurden übersprungen.`);
- }catch(err){alert('Import fehlgeschlagen: '+err.message)}e.target.value='';
-};
-async function readCsvText(f){
- const buf=await f.arrayBuffer();
- try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
- catch(e){return new TextDecoder('windows-1252').decode(buf)} // Excel-„CSV“ ist meist Windows-1252
+ catch(err){mError='Die Datei ist keine gültige Sicherung.';renderManager();return}
+ if(!confirm('Alle aktuellen Daten durch diese Sicherung ersetzen?'))return;
+ data=d;aspect='mitarbeit';selected=null;planEditing=false;mError='';mInfo='Sicherung wurde geladen.';
+ save();
 }
-function parseCSV(text){
- const lines=[];let row=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
-  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
-  else if(ch==='"')quoted=!quoted;
-  else if((ch===';'||ch===','||ch==='\t')&&!quoted){row.push(cell.trim());cell=''}
-  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))lines.push(row);row=[];cell=''}
-  else cell+=ch;
+function exportCsv(){
+ let rows=[['Klasse','Datum','Vorname','Nachname','Aspekt','Bewertung']];data.classes.forEach(c=>c.entries.forEach(e=>{let s=c.students.find(x=>x.id===e.studentId),p=s?studentParts(s):{last:'',first:'(entfernt)'};rows.push([c.name,e.date,p.first,p.last,aspectName(e.aspect),colorNames[e.rating]])}));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(csv,'mitarbeit-export-'+today()+'.csv','text/csv;charset=utf-8')
+}
+
+// --- Darstellung ---
+function renderManager(){
+ if(mView==='students'&&!findClass(mClassId))mView='classes';
+ const cls=findClass(mClassId),onClasses=mView==='classes',onAspects=mView==='aspects';
+ const title=importing?(importing.target==='new'?'Klasse importieren':'Lernende importieren'):onClasses?'Klassen':onAspects?'Aspekte':'Lernende';
+ manager.replaceChildren(
+  h('header',{class:'manager-header'},
+   importing?h('button',{class:'icon-btn',title:'Zurück',type:'button',onclick:()=>{importing=null;renderManager()}},icon('chevronLeft')):
+   !onClasses?h('button',{class:'icon-btn',title:'Alle Klassen',type:'button',onclick:()=>mShow('classes')},icon('chevronLeft')):null,
+   h('h2',{},title),
+   mView==='students'&&!importing&&h('span',{class:'manager-subtitle',title:cls.name},cls.name),
+   h('span',{class:'privacy-note'},icon('lock'),'Nur auf diesem Gerät gespeichert'),
+   h('button',{class:'icon-btn',title:'Schließen',type:'button',onclick:()=>manager.close()},icon('x'))
+  ),
+  h('section',{class:'manager-detail'},
+   mError&&h('p',{class:'error'},mError),
+   mInfo&&h('p',{class:'info-msg'},mInfo),
+   importing?renderImport():onClasses?renderClasses():onAspects?renderAspects():renderStudents(cls)
+  )
+ );
+ if(onClasses&&!importing){ // Sicherung nur in der Klassenübersicht
+  const nEntries=data.classes.reduce((n,c)=>n+c.entries.length,0);
+  manager.append(h('footer',{class:'manager-footer'},
+   h('button',{type:'button',class:'primary',onclick:exportBackup},icon('download'),'Sicherung herunterladen'),
+   h('button',{type:'button',class:'soft',onclick:restoreBackup},icon('upload'),'Sicherung wiederherstellen'),
+   nEntries>0&&h('button',{type:'button',class:'soft',onclick:exportCsv},icon('download'),'Beiträge als CSV exportieren')
+  ));
  }
- row.push(cell.trim());if(row.some(v=>v!==''))lines.push(row);return lines;
+ if(focusSel){const f=manager.querySelector(focusSel);if(f)f.focus();focusSel=null}
 }
+
+function renderNewClassForm(){
+ return h('form',{class:'inline-form',onsubmit:e=>{
+   e.preventDefault();
+   const name=e.target.elements.name.value.trim();
+   if(!name)return;
+   const id=createClass(name);
+   focusSel='.inline-form input[name=first]';
+   mShow('students',id);
+  }},
+  h('input',{name:'name',placeholder:'Name der Klasse, z. B. 7b Mathe',autocomplete:'off'}),
+  h('button',{class:'primary',type:'submit'},'Anlegen'),
+  h('button',{class:'soft',type:'button',onclick:()=>{creating=false;renderManager()}},'Abbrechen'));
+}
+
+function renderClasses(){
+ const classes=data.classes,activeId=data.active;
+ const openCreate=()=>{creating=true;focusSel='.inline-form input';renderManager()};
+ if(!classes.length&&!creating){
+  return h('div',{class:'empty-state'},
+   h('h3',{},'Noch keine Klasse'),
+   h('p',{},'Importiere eine Klassenliste aus Excel oder CSV, oder lege eine Klasse an und tippe die Namen ein.'),
+   h('div',{class:'empty-actions'},
+    h('button',{type:'button',class:'primary',onclick:()=>startImport('new')},icon('upload'),'Liste importieren'),
+    h('button',{type:'button',class:'soft',onclick:openCreate},icon('plus'),'Klasse manuell anlegen')));
+ }
+ return h('div',{},
+  h('div',{class:'toolbar'},
+   h('button',{type:'button',class:creating?'primary':'soft',onclick:openCreate},icon('plus'),'Neue Klasse'),
+   h('button',{type:'button',class:'soft',onclick:()=>startImport('new')},icon('upload'),'Liste importieren'),
+   h('button',{type:'button',class:'soft',onclick:()=>mShow('aspects')},'Aspekte')),
+  creating&&renderNewClassForm(),
+  h('ul',{class:'class-rows'},classes.map(c=>{
+   const nE=c.entries.length;
+   return h('li',{class:'class-row'+(c.id===activeId?' active':'')},
+    h('input',{class:'class-row-name',value:c.name,title:'Klasse umbenennen','aria-label':'Name der Klasse',
+     onchange:e=>{const v=e.target.value.trim();if(v){c.name=v;save()}else{renderManager()}}}),
+    h('button',{type:'button',class:'soft small',title:'Lernende bearbeiten',onclick:()=>mShow('students',c.id)},icon('users'),`${c.students.length} Lernende`),
+    c.id===activeId?h('span',{class:'badge'},'Angezeigt'):
+     h('button',{type:'button',class:'soft small',onclick:()=>{data.active=c.id;planEditing=false;selected=null;save()}},'Anzeigen'),
+    c.id===confirmClassId?
+     h('button',{type:'button',class:'small danger armed',title:`„${c.name}“ mit ${c.students.length} Lernenden und ${nE} Beiträgen löschen. Das kann nicht rückgängig gemacht werden.`,
+      onclick:()=>deleteClass(c.id),onblur:()=>{confirmClassId=null;renderManager()}},icon('trash'),'Löschen?'):
+     h('button',{type:'button',class:'icon-btn small',title:'Klasse löschen','aria-label':'Klasse löschen',
+      onclick:()=>{confirmClassId=c.id;focusSel='.class-row .danger';renderManager()}},icon('trash')));
+  })));
+}
+
+function renderStudents(cls){
+ const nEntries=s=>cls.entries.filter(e=>e.studentId===s.id).length;
+ return h('div',{},
+  h('form',{class:'inline-form',onsubmit:e=>{
+    e.preventDefault();
+    const f=e.target.elements.first.value.trim(),l=e.target.elements.last.value.trim();
+    if(!f&&!l)return;
+    focusSel='.inline-form input[name=first]';
+    const r=addStudents(cls.id,[{first:f,last:l}]);
+    mInfo=r.skipped?'Diese Person gibt es in der Klasse schon.':'';
+    focusSel='.inline-form input[name=first]';
+    renderManager();
+   }},
+   h('input',{name:'first',placeholder:'Vorname',autocomplete:'off'}),
+   h('input',{name:'last',placeholder:'Nachname',autocomplete:'off'}),
+   h('button',{class:'primary',type:'submit'},icon('plus'),'Hinzufügen')),
+  h('div',{class:'toolbar'},
+   h('button',{type:'button',class:pasting?'primary':'soft',onclick:()=>{pasting=!pasting;renderManager()}},icon('clipboard'),'Liste einfügen'),
+   h('button',{type:'button',class:'soft',onclick:()=>startImport(cls.id)},icon('upload'),'Liste importieren')),
+  pasting&&renderPaste(cls),
+  h('p',{class:'list-meta'},`${cls.students.length} Lernende`),
+  h('ul',{class:'student-list'},cls.students.map(s=>{
+   const p=studentParts(s),n=nEntries(s);
+   const fi=h('input',{class:'student-name',value:p.first,placeholder:'Vorname','aria-label':'Vorname'});
+   const li=h('input',{class:'student-name',value:p.last,placeholder:'Nachname','aria-label':'Nachname'});
+   const upd=()=>{
+    const f=fi.value.trim(),l=li.value.trim();
+    if(!f&&!l){mError='Ein Name darf nicht leer sein.';renderManager();return}
+    mError='';s.firstName=f;s.lastName=l;delete s.name;save();
+   };
+   fi.addEventListener('change',upd);li.addEventListener('change',upd);
+   return h('li',{},fi,li,
+    h('span',{class:'muted nowrap',title:`${n} erfasste Beiträge`},String(n)),
+    s.id===confirmStudentId?
+     h('button',{type:'button',class:'small danger armed',title:`${studentDisplay(s)} und ${n} Beiträge löschen`,
+      onclick:()=>{confirmStudentId=null;cls.students=cls.students.filter(x=>x!==s);cls.entries=cls.entries.filter(e=>e.studentId!==s.id);if(cls.seating)delete cls.seating.pos[s.id];save()},
+      onblur:()=>{confirmStudentId=null;renderManager()}},icon('trash'),'Löschen?'):
+     h('button',{type:'button',class:'icon-btn small',title:'Person löschen','aria-label':'Person löschen',
+      onclick:()=>{confirmStudentId=s.id;focusSel='.student-list .danger';renderManager()}},icon('trash')));
+  })));
+}
+
+function renderPaste(cls){
+ const area=h('textarea',{rows:6,placeholder:'Ein Name pro Zeile, z. B. „Anna Müller“ oder „Müller, Anna“ (eine Spalte aus Excel lässt sich direkt einfügen)'});
+ return h('div',{class:'paste-box'},area,
+  h('div',{class:'row-end'},
+   h('button',{type:'button',class:'soft',onclick:()=>{pasting=false;renderManager()}},'Abbrechen'),
+   h('button',{type:'button',class:'primary',onclick:()=>{
+    const people=area.value.split(/\r?\n/).map(l=>l.replace(/\t+/g,' ').trim()).filter(Boolean).map(splitName);
+    pasting=false;
+    if(!people.length){renderManager();return}
+    const r=addStudents(cls.id,people);
+    mInfo=`${r.added} Lernende hinzugefügt`+(r.skipped?`, ${r.skipped} waren schon vorhanden.`:'.');
+    renderManager();
+   }},'Namen hinzufügen')));
+}
+
+function renderAspects(){
+ return h('div',{},
+  h('p',{class:'muted'},'Die Namen erscheinen im Umschalter, in der Tabelle und im Export. Was Grün, Gelb, Rot und der Stern bedeuten, legst du selbst fest.'),
+  h('ul',{class:'student-list'},data.aspects.map((a,i)=>h('li',{},
+   h('input',{class:'student-name',value:a.name,maxlength:24,'aria-label':'Name des Aspekts',
+    onchange:e=>{data.aspects[i].name=e.target.value.trim().slice(0,24)||DEFAULT_ASPECTS[i].name;save()}})))));
+}
+
+function renderImport(){
+ const imp=importing,toNew=imp.target==='new',sheet=imp.sheets[imp.sheetIndex];
+ const width=Math.max(1,...sheet.rows.map(r=>r.length));
+ const sample=c=>sheet.rows.slice(imp.hasHeader?1:0).find(r=>r[c])?.[c]??'';
+ const colLabel=c=>imp.hasHeader&&sheet.rows[0][c]?`${Importer.columnLetter(c)} – ${sheet.rows[0][c]}`:`${Importer.columnLetter(c)} (z. B. ${sample(c)||'leer'})`;
+ const colOptions=(selected,allowNone)=>[
+  allowNone&&h('option',{value:'-1',selected:selected===-1},'— keine —'),
+  ...Array.from({length:width},(_,c)=>h('option',{value:String(c),selected:selected===c},colLabel(c)))
+ ];
+ const set=patch=>{Object.assign(importing,patch);renderManager()};
+ const people=importedPeople();
+ const key=p=>(p.first+'|'+p.last).toLowerCase(),seen=new Set(),dupes=new Set();
+ people.forEach(p=>{const k=key(p);if(seen.has(k))dupes.add(p.first+' '+p.last);seen.add(k)});
+ const inClass=p=>!toNew&&findClass(imp.target).students.some(s=>sameName(studentParts(s),p));
+ const existing=new Set(people.filter(inClass).map(key)).size;
+ const toImport=new Set(people.filter(p=>!inClass(p)).map(key)).size; // ohne Doppelte und ohne Vorhandene
+ const label=p=>[p.first,p.last].filter(Boolean).join(' ');
+ return h('div',{class:'import'},
+  h('div',{class:'import-grid'},
+   toNew&&h('label',{class:'wide'},'Name der Klasse',h('input',{value:imp.newName,oninput:e=>{importing.newName=e.target.value}})),
+   imp.sheets.length>1&&h('label',{},'Tabellenblatt',h('select',{onchange:e=>{
+     const i=Number(e.target.value);
+     set({sheetIndex:i,...Importer.guessColumns(imp.sheets[i].rows),newName:Importer.guessClassName(imp.sheets[i].rows)||imp.sheets[i].name});
+    }},imp.sheets.map((s,i)=>h('option',{value:String(i),selected:i===imp.sheetIndex},`${s.name} (${s.rows.length} Zeilen)`)))),
+   h('label',{},'Spalte Vorname',h('select',{onchange:e=>set({col1:Number(e.target.value)})},colOptions(imp.col1,false))),
+   h('label',{},'Spalte Nachname',h('select',{onchange:e=>set({col2:Number(e.target.value)})},colOptions(imp.col2,true))),
+   h('label',{class:'check wide'},h('input',{type:'checkbox',checked:imp.hasHeader,onchange:e=>set({hasHeader:e.target.checked})}),'Erste Zeile enthält Spaltenüberschriften')),
+  h('p',{class:'list-meta'},`${people.length} Lernende gefunden`,
+   dupes.size?h('span',{class:'warn'},` · kommen mehrfach vor (werden einmal angelegt): ${[...dupes].join(', ')}`):null,
+   existing?h('span',{class:'warn'},` · ${existing} schon in der Klasse (werden übersprungen)`):null),
+  h('ol',{class:'import-preview'},people.slice(0,12).map(p=>h('li',{},label(p))),people.length>12&&h('li',{class:'more'},`… und ${people.length-12} weitere`)),
+  h('div',{class:'row-end'},
+   h('button',{type:'button',class:'soft',onclick:()=>{importing=null;renderManager()}},'Abbrechen'),
+   h('button',{type:'button',class:'primary',disabled:!toImport,onclick:finishImport},`${toImport} Lernende importieren`)));
+}
+
+// --- Verdrahtung ---
+$('manageBtn').onclick=()=>openStudents();
+$('firstClassBtn').onclick=()=>openClasses();
+$('emptyImport').onclick=()=>{mShow('classes');startImport('new')};
+$('emptyCreate').onclick=()=>openClasses({creating:true});
+$('noStudentsAdd').onclick=()=>openStudents();
+$('planEditBtn').onclick=()=>{planEditing=!planEditing;selected=null;render()};
+anchorBelow($('classMenu'),$('classBtn'));
+if(!('popover' in HTMLElement.prototype)){ // ältere Browser: Klassenknopf öffnet direkt die Verwaltung
+ $('classBtn').removeAttribute('popovertarget');$('classBtn').onclick=()=>openClasses();
+}
+
+function download(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 $('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 window.addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue)return;
- try{data=migrate(JSON.parse(e.newValue));selected=null;if(dlg.open)dlg.close();render()}catch(err){}
+ try{data=migrate(JSON.parse(e.newValue));selected=null;planEditing=false;if(dlg.open)dlg.close();if(manager.open)manager.close();render()}catch(err){}
 });
 document.querySelectorAll('.mk').forEach(e=>e.innerHTML=marks[e.dataset.r]);
 if(startupWarn)showWarn(startupWarn,'startup');
