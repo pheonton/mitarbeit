@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 footer{font-size:12px;color:#68737e;line-height:1.5;margin:18px 0 0}
 /* Klassenauswahl und Verwaltung (Ablauf wie in „Kreide“) */
 .icon{display:inline-flex;vertical-align:middle}.icon svg{width:16px;height:16px}
-button .icon{margin-right:5px}button .icon:only-child{margin-right:0}.classbtn{display:inline-flex;align-items:center;gap:6px;max-width:240px}.classbtn .icon{margin:0}.classbtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.ic-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em}.ic-btn .icon{margin:0}.icon svg{display:block}.classbtn{display:inline-flex;align-items:center;gap:6px;max-width:240px}.classbtn .icon{margin:0}.classbtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .popover{margin:0;padding:6px;border:1px solid #cbd3da;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);min-width:240px;max-width:min(360px,92vw);background:#fff;color:#18212b;inset:auto}
 .popover-title{margin:4px 8px 6px;font-size:12px;color:#66717d}
 .menu-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;font-weight:500}
@@ -473,6 +473,7 @@ function h(tag,props={},...children){
   else n.setAttribute(k,v===true?'':v);
  }
  n.append(...children.flat().filter(c=>c!=null&&c!==false));
+ if(tag==='button'&&n.childNodes.length>1&&n.querySelector(':scope > .icon'))n.classList.add('ic-btn'); // Symbol + Beschriftung
  return n;
 }
 const ICONS={
