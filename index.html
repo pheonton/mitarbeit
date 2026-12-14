@@ -61,7 +61,7 @@ button.danger.armed{background:#a52d2d;color:#fff;border-color:#a52d2d}
 .drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .student.dragging{opacity:.3}
 .drop{outline:3px dashed #1d6b52;outline-offset:2px;background:#e3f3ea!important}
-.planScroll{overflow-x:auto;margin-top:14px}
+.planScroll{overflow-x:auto;margin-top:14px;width:max(100%,var(--pw,0px));max-width:max(100%,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)} /* Plan wächst nach links und rechts über die Spaltenbreite hinaus */
 .plangrid,.pool{display:grid;gap:10px}
 .pool{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 .plan .student{min-height:92px;padding:9px 9px 30px}.plan .firstname{font-size:15px}
@@ -359,7 +359,7 @@ function renderPlan(c){
  const sel=selected&&c.students.find(s=>s.id===selected);
  $('selBar').classList.toggle('hidden',!(planEditing&&sel));
  if(sel){$('selName').textContent=studentDisplay(sel);$('selUnplace').classList.toggle('hidden',!placed.has(sel.id))}
- const plan=$('plan');plan.style.gridTemplateColumns=`repeat(${sg.cols},minmax(104px,1fr))`;plan.innerHTML='';
+ const plan=$('plan');plan.style.gridTemplateColumns=`repeat(${sg.cols},minmax(104px,1fr))`;plan.parentElement.style.setProperty('--pw',(sg.cols*104+(sg.cols-1)*10)+'px');plan.innerHTML='';
  for(let r=0;r<sg.rows;r++)for(let col=0;col<sg.cols;col++){
   const s=occ[r+','+col];
   if(s)plan.appendChild(buildCard(s,c));
